@@ -22,4 +22,5 @@ public class Factory : BaseEntity
     public ICollection<ApplicationUser> Users { get; set; } = new List<ApplicationUser>();
     public ICollection<FactoryProduct> Products { get; set; } = new List<FactoryProduct>();
     public ICollection<PickupRequest> PickupRequests { get; set; } = new List<PickupRequest>();
+    public ICollection<MaterialType> MaterialTypes { get; set; } = new List<MaterialType>();
 }

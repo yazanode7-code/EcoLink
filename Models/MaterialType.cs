@@ -1,6 +1,7 @@
-using System.ComponentModel.DataAnnotations;
 using EcoLink.Models.Common;
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EcoLink.Models;
 
@@ -11,11 +12,12 @@ public class MaterialType : BaseEntity
     [StringLength(100)]
     [Display(Name = "Name")]
     public string Name { get; set; } = string.Empty;
+    [Display(Name = "Factory")]
+    public int? FactoryId { get; set; }
 
-    [Required]
-    [Range(1, int.MaxValue, ErrorMessage = "Points per kg must be greater than zero")]
-    [Display(Name = "Points per Kg")]
-    public int PointsPerKg { get; set; }
+    [ForeignKey(nameof(FactoryId))]
+    [DeleteBehavior(DeleteBehavior.Restrict)]
+    public Factory? Factory { get; set; }
 
     [Display(Name = "Active")]
     public bool IsActive { get; set; } = true;

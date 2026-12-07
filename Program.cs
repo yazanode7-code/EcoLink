@@ -3,6 +3,8 @@ using EcoLink.Data;
 using EcoLink.Models;
 using EcoLink.Repositories;
 using EcoLink.Repositories.Interfaces;
+using EcoLink.Services;
+using EcoLink.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -47,6 +49,10 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork >();
+builder.Services.AddScoped<IBranchService, BranchService>();
+builder.Services.AddScoped<IMaterialTypeService, MaterialTypeService>();   
+builder.Services.AddScoped<IFactoryService, FactoryService>();
+
 
 var app = builder.Build();
 

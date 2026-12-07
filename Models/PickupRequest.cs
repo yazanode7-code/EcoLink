@@ -42,19 +42,8 @@ public class PickupRequest : BaseEntity
     [Column(TypeName = "nvarchar(50)")]
     [Display(Name = "Status")]
     public PickupStatus Status { get; set; } = PickupStatus.Pending;
-
-    [Column(TypeName = "decimal(18,2)")]
-    [Range(0.01, 100000, ErrorMessage = "Invalid weight")]
-    [Display(Name = "Actual Weight (kg)")]
-    public decimal? ActualWeight { get; set; }
-
-    [Column(TypeName = "decimal(18,2)")]
-    [Range(0.01, 100000, ErrorMessage = "Invalid weight")]
-    [Display(Name = "Driver Weight (kg)")]
-    public decimal? DriverWeight { get; set; }
-
-    [Display(Name = "Points per Kg")]
-    public int? PointsPerKgAtPickup { get; set; }
+    [Column(TypeName = "decimal(10,2)")]
+    public decimal? WeightKg { get; set; }
 
     [Display(Name = "Points Earned")]
     public int PointsEarned { get; set; }

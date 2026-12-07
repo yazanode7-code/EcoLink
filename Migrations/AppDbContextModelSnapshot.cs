@@ -125,6 +125,9 @@ namespace EcoLink.Migrations
                     b.Property<int>("BranchId")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("CapacityKg")
+                        .HasColumnType("decimal(10,2)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -137,6 +140,9 @@ namespace EcoLink.Migrations
                         .HasColumnType("nvarchar(500)");
 
                     b.Property<int>("MaterialTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PointsPerPickup")
                         .HasColumnType("int");
 
                     b.Property<string>("QRCode")
@@ -331,6 +337,9 @@ namespace EcoLink.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("FactoryId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -342,13 +351,12 @@ namespace EcoLink.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<int>("PointsPerKg")
-                        .HasColumnType("int");
-
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("FactoryId");
 
                     b.HasIndex("Name")
                         .IsUnique();
@@ -364,9 +372,6 @@ namespace EcoLink.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<decimal?>("ActualWeight")
-                        .HasColumnType("decimal(18,2)");
-
                     b.Property<int>("BinId")
                         .HasColumnType("int");
 
@@ -379,9 +384,6 @@ namespace EcoLink.Migrations
                     b.Property<int?>("DriverId")
                         .HasColumnType("int");
 
-                    b.Property<decimal?>("DriverWeight")
-                        .HasColumnType("decimal(18,2)");
-
                     b.Property<int?>("FactoryId")
                         .HasColumnType("int");
 
@@ -389,9 +391,6 @@ namespace EcoLink.Migrations
                         .HasColumnType("bit");
 
                     b.Property<int>("PointsEarned")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("PointsPerKgAtPickup")
                         .HasColumnType("int");
 
                     b.Property<int>("ReportedByEmployeeId")
@@ -403,6 +402,9 @@ namespace EcoLink.Migrations
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("WeightKg")
+                        .HasColumnType("decimal(10,2)");
 
                     b.HasKey("Id");
 
@@ -738,6 +740,16 @@ namespace EcoLink.Migrations
                     b.Navigation("Factory");
                 });
 
+            modelBuilder.Entity("EcoLink.Models.MaterialType", b =>
+                {
+                    b.HasOne("EcoLink.Models.Factory", "Factory")
+                        .WithMany("MaterialTypes")
+                        .HasForeignKey("FactoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Factory");
+                });
+
             modelBuilder.Entity("EcoLink.Models.PickupRequest", b =>
                 {
                     b.HasOne("EcoLink.Models.Bin", "Bin")
@@ -915,6 +927,8 @@ namespace EcoLink.Migrations
 
             modelBuilder.Entity("EcoLink.Models.Factory", b =>
                 {
+                    b.Navigation("MaterialTypes");
+
                     b.Navigation("PickupRequests");
 
                     b.Navigation("Products");
