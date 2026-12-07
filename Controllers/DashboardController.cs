@@ -10,7 +10,7 @@ namespace EcoLink.Controllers;
 [Authorize]
 public class DashboardController : Controller
 {
-    public IUnitOfWork _uow { get; }
+    private readonly IUnitOfWork _uow;
 
     public DashboardController(IUnitOfWork uow)
     {

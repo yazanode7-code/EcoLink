@@ -47,7 +47,7 @@ namespace EcoLink.Repositories
         public virtual async Task<T?> GetByIdAsync(int id)
         {
             return
-            await _dbSet.FindAsync(id);
+            await _dbSet.FirstOrDefaultAsync(x=>x.Id==id);
         }
 
         public virtual void Remove(T entity)
