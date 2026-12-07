@@ -1,17 +1,21 @@
 ﻿using EcoLink.Constants;
 using EcoLink.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace EcoLink.Data
 {
     public static class DbSeeder
     {
         public static async Task SeedAsync(
+            AppDbContext context,
             RoleManager<IdentityRole<int>> roleManager,
             UserManager<ApplicationUser> userManager,
             IConfiguration configuration,
             bool isDevelopment)
+
         {
+            await SeedMaterialTypesAsync(context);
             foreach (var role in AppRoles.All)
             {
                 if (!await roleManager.RoleExistsAsync(role))
@@ -32,6 +36,34 @@ namespace EcoLink.Data
                 await CreateUserIfMissingAsync(userManager, "factory@ecolink.com", "Test Factory", testPassword, AppRoles.Factory);
                 await CreateUserIfMissingAsync(userManager, "driver@ecolink.com", "Test Driver", testPassword, AppRoles.Driver);
             }
+        }
+
+
+        private static readonly string[] FixedMaterialTypes =
+{
+    "Plastic",
+    "Paper",
+    "Cardboard",
+    "Glass",
+};
+
+        private static async Task SeedMaterialTypesAsync(AppDbContext context)
+        {
+            var existingNames = await context.MaterialTypes
+                .IgnoreQueryFilters()
+                .Select(m => m.Name)
+                .ToListAsync();
+
+            var missing = FixedMaterialTypes
+                .Where(name => !existingNames.Contains(name, StringComparer.OrdinalIgnoreCase))
+                .Select(name => new MaterialType { Name = name, IsActive = true })
+                .ToList();
+
+            if (missing.Count == 0)
+                return;
+
+            context.MaterialTypes.AddRange(missing);
+            await context.SaveChangesAsync();
         }
 
         private static async Task CreateUserIfMissingAsync(

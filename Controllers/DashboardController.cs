@@ -32,32 +32,7 @@ public class DashboardController : Controller
         return View(branches);
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    [Authorize(Roles = AppRoles.Admin)]
-    public async Task<IActionResult> AddTestBranch(string name, string? address)
-    {
-        if (!string.IsNullOrWhiteSpace(name))
-        {
-            await _uow.Branches.AddAsync(new Branch { Name = name, Address = address });
-            await _uow.CompleteAsync();
-        }
-        return RedirectToAction(nameof(Admin));
-    }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    [Authorize(Roles = AppRoles.Admin)]
-    public async Task<IActionResult> DeleteTestBranch(int id)
-    {
-        var branch = await _uow.Branches.GetByIdAsync(id);
-        if (branch != null)
-        {
-            _uow.Branches.Remove(branch);
-            await _uow.CompleteAsync();
-        }
-        return RedirectToAction(nameof(Admin));
-    }
 
 
 

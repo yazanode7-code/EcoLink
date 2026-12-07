@@ -9,11 +9,9 @@ public class MaterialTypeListItemModel
     [Display(Name = "Material")]
     public string Name { get; set; } = string.Empty;
 
-    [Display(Name = "Status")]
-    public bool IsActive { get; set; }
+    [Display(Name = "Factory")]
+    public string? FactoryName { get; set; }
 
     [Display(Name = "Bins")]
     public int BinsCount { get; set; }
-    [Display(Name = "Factory")]
-    public string? FactoryName { get; set; }
 }

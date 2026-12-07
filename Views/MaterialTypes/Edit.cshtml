@@ -1,6 +1,6 @@
 ﻿@model EcoLink.ViewModels.MaterialTypes.MaterialTypeFormModel
 @{
-    ViewData["Title"] = "Edit Material Type";
+    ViewData["Title"] = "Assign Factory";
     var materialTypeId = ViewData["MaterialTypeId"];
 }
 
@@ -8,7 +8,7 @@
     <div class="col-md-6">
         <div class="card shadow-sm">
             <div class="card-header">
-                <h5 class="mb-0">Edit Material Type</h5>
+                <h5 class="mb-0">Assign Factory</h5>
             </div>
             <div class="card-body">
 
@@ -18,20 +18,19 @@
 
                     <div class="mb-3">
                         <label asp-for="Name" class="form-label"></label>
-                        <input asp-for="Name" class="form-control" autofocus />
-                        <span asp-validation-for="Name" class="text-danger"></span>
+                        <input asp-for="Name" class="form-control-plaintext fw-semibold" readonly />
                     </div>
-
 
                     <div class="mb-3">
                         <label asp-for="FactoryId" class="form-label"></label>
-                        <select asp-for="FactoryId" asp-items="Model.FactoryOptions" class="form-select">
+                        <select asp-for="FactoryId" asp-items="Model.FactoryOptions" class="form-select" autofocus>
                             <option value="">-- Select factory --</option>
                         </select>
                         <span asp-validation-for="FactoryId" class="text-danger"></span>
                     </div>
+
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <button type="submit" class="btn btn-primary">Save</button>
                         <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
                     </div>
 

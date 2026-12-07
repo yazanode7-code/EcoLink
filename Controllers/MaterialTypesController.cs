@@ -14,7 +14,7 @@ public class MaterialTypesController : Controller
     private readonly IFactoryService _factoryService;
 
     public MaterialTypesController(IMaterialTypeService materialTypeService,
-                                   IFactoryService factoryService)   
+                                   IFactoryService factoryService)
     {
         _materialTypeService = materialTypeService;
         _factoryService = factoryService;
@@ -27,37 +27,6 @@ public class MaterialTypesController : Controller
         return View(types);
     }
 
-    // GET: /MaterialTypes/Create
-    public async Task<IActionResult> Create()          
-    {
-        var model = new MaterialTypeFormModel();
-        await FillFactoryOptionsAsync(model);          
-        return View(model);
-    }
-
-    // POST: /MaterialTypes/Create
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(MaterialTypeFormModel model)
-    {
-        if (!ModelState.IsValid)
-        {
-            await FillFactoryOptionsAsync(model);     
-            return View(model);
-        }
-
-        var result = await _materialTypeService.CreateAsync(model);
-        if (!result.Succeeded)
-        {
-            ModelState.AddModelError(string.Empty, result.Error!);
-            await FillFactoryOptionsAsync(model);       
-            return View(model);
-        }
-
-        TempData["Success"] = "Material type created successfully.";
-        return RedirectToAction(nameof(Index));
-    }
-
     // GET: /MaterialTypes/Edit/5
     public async Task<IActionResult> Edit(int id)
     {
@@ -66,7 +35,7 @@ public class MaterialTypesController : Controller
             return NotFound();
 
         ViewData["MaterialTypeId"] = id;
-        await FillFactoryOptionsAsync(model);          
+        await FillFactoryOptionsAsync(model);
         return View(model);
     }
 
@@ -78,34 +47,20 @@ public class MaterialTypesController : Controller
         if (!ModelState.IsValid)
         {
             ViewData["MaterialTypeId"] = id;
-            await FillFactoryOptionsAsync(model);      
+            await FillFactoryOptionsAsync(model);
             return View(model);
         }
 
-        var result = await _materialTypeService.UpdateAsync(id, model);
+        var result = await _materialTypeService.AssignFactoryAsync(id, model.FactoryId!.Value);
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error!);
             ViewData["MaterialTypeId"] = id;
-            await FillFactoryOptionsAsync(model);       
+            await FillFactoryOptionsAsync(model);
             return View(model);
         }
 
-        TempData["Success"] = "Material type updated successfully.";
-        return RedirectToAction(nameof(Index));
-    }
-    // POST: /MaterialTypes/ToggleActive/5
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ToggleActive(int id)
-    {
-        var result = await _materialTypeService.ToggleActiveAsync(id);
-
-        if (result.Succeeded)
-            TempData["Success"] = "Material type status updated.";
-        else
-            TempData["Error"] = result.Error;
-
+        TempData["Success"] = $"{model.Name} is now linked to the selected factory.";
         return RedirectToAction(nameof(Index));
     }
 

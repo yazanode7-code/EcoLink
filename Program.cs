@@ -1,4 +1,4 @@
-using EcoLink.Constants;
+﻿using EcoLink.Constants;
 using EcoLink.Data;
 using EcoLink.Models;
 using EcoLink.Repositories;
@@ -58,10 +58,11 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
+    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();      // ← جديد
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
-    await DbSeeder.SeedAsync(roleManager, userManager, app.Configuration,app.Environment.IsDevelopment());
+    await DbSeeder.SeedAsync(context, roleManager, userManager, app.Configuration, app.Environment.IsDevelopment());
 }
 
 // Configure the HTTP request pipeline.

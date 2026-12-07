@@ -6,9 +6,8 @@ namespace EcoLink.ViewModels.MaterialTypes;
 
 public class MaterialTypeFormModel
 {
-    [Required(ErrorMessage = "Name is required")]
-    [StringLength(100, ErrorMessage = "Name can't be longer than 100 characters")]
-    [Display(Name = "Material Name")]
+    [ValidateNever]
+    [Display(Name = "Material")]
     public string Name { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Please select a factory")]
