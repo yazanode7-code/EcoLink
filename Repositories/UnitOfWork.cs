@@ -2,6 +2,7 @@
 using EcoLink.Models;
 using EcoLink.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace EcoLink.Repositories
 {
@@ -46,7 +47,10 @@ namespace EcoLink.Repositories
 
         public IGenericRepository<RewardOrder> RewardOrders { get; }
 
-        
+        public Task<IDbContextTransaction> BeginTransactionAsync()
+        {
+            return _context.Database.BeginTransactionAsync();
+        }
 
         public async Task<int> CompleteAsync()
         {

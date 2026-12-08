@@ -1,4 +1,5 @@
 ﻿using EcoLink.ViewModels.Branches;
+using EcoLink.ViewModels.Common;
 
 namespace EcoLink.Services.Interfaces
 {
@@ -13,5 +14,6 @@ namespace EcoLink.Services.Interfaces
         Task<ServiceResult> UpdateAsync(int id, BranchFormModel model);
 
         Task<ServiceResult> DeleteAsync(int id);
+        Task<IReadOnlyList<LookupItemModel>> GetLookupAsync();
     }
 }

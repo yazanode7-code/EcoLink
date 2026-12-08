@@ -1,4 +1,5 @@
 ﻿using EcoLink.Models;
+using Microsoft.EntityFrameworkCore.Storage;   
 
 namespace EcoLink.Repositories.Interfaces
 {
@@ -16,6 +17,8 @@ namespace EcoLink.Repositories.Interfaces
         IGenericRepository<WalletTransaction> WalletTransactions { get; }
         IGenericRepository<FactoryProduct> FactoryProducts { get; }
         IGenericRepository<RewardOrder> RewardOrders { get; }
+        Task<IDbContextTransaction> BeginTransactionAsync();   
+
 
         Task<int> CompleteAsync();
     }

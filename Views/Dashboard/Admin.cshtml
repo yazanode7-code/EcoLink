@@ -26,30 +26,14 @@
     <div class="col-md-4">
         <div class="card text-center">
             <div class="card-body">
-                <h6 class="text-muted">Pending Requests</h6>
-                <h2>@ViewBag.PendingCount</h2>
+                <h6 class="text-muted">Factories</h6>
+                <h2>@ViewBag.FactoriesCount</h2>
             </div>
         </div>
     </div>
 </div>
 
-<!-- فورم الإضافة: AddAsync + CompleteAsync -->
-<div class="card mb-4">
-    <div class="card-header">Add Test Branch</div>
-    <div class="card-body">
-        <form asp-action="AddTestBranch" method="post" class="row g-2">
-            <div class="col-md-5">
-                <input name="name" class="form-control" placeholder="Branch name" required />
-            </div>
-            <div class="col-md-5">
-                <input name="address" class="form-control" placeholder="Address (optional)" />
-            </div>
-            <div class="col-md-2">
-                <button type="submit" class="btn btn-success w-100">Add</button>
-            </div>
-        </form>
-    </div>
-</div>
+
 
 <!-- الجدول: GetAllAsync + زر الحذف: GetByIdAsync + Remove -->
 <div class="card">

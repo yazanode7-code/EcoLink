@@ -50,8 +50,9 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork >();
 builder.Services.AddScoped<IBranchService, BranchService>();
-builder.Services.AddScoped<IMaterialTypeService, MaterialTypeService>();   
+builder.Services.AddScoped<IMaterialTypeService, MaterialTypeService>();
 builder.Services.AddScoped<IFactoryService, FactoryService>();
+builder.Services.AddScoped<IUserService, UserService>();
 
 
 var app = builder.Build();

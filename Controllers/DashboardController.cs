@@ -18,13 +18,12 @@ public class DashboardController : Controller
     }
 
 
-
-
     [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Admin()
     {
         ViewBag.BranchesCount = await _uow.Branches.CountAsync();
         ViewBag.BinsCount = await _uow.Bins.CountAsync();
+        ViewBag.FactoriesCount = await _uow.Factories.CountAsync();
         ViewBag.PendingCount = await _uow.PickupRequests
             .CountAsync(p => p.Status == PickupStatus.Pending);
 
@@ -32,31 +31,12 @@ public class DashboardController : Controller
         return View(branches);
     }
 
+    [Authorize(Roles = AppRoles.BranchAdmin)]
+    public IActionResult BranchAdmin()
+    {
+        return View();
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    //[Authorize(Roles = AppRoles.Admin)]
-    //public IActionResult Admin()
-    //{
-    //    return View();
-    //}
 
     [Authorize(Roles = AppRoles.BranchEmployee)]
     public IActionResult Employee()

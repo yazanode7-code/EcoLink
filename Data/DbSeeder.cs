@@ -32,6 +32,7 @@ namespace EcoLink.Data
             if (isDevelopment)
             {
                 const string testPassword = "Test@12345";
+                await CreateUserIfMissingAsync(userManager, "branchadmin@ecolink.com", "Test Branch Admin", testPassword, AppRoles.BranchAdmin);
                 await CreateUserIfMissingAsync(userManager, "employee@ecolink.com", "Test Employee", testPassword, AppRoles.BranchEmployee);
                 await CreateUserIfMissingAsync(userManager, "factory@ecolink.com", "Test Factory", testPassword, AppRoles.Factory);
                 await CreateUserIfMissingAsync(userManager, "driver@ecolink.com", "Test Driver", testPassword, AppRoles.Driver);

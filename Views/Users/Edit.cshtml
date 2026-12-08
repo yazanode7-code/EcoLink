@@ -1,0 +1,90 @@
+﻿@model EcoLink.ViewModels.Users.UserEditModel
+@{
+    ViewData["Title"] = "Edit User";
+    var userId = ViewData["UserId"];
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Edit User</h5>
+                <span class="badge bg-info text-dark">@Model.Role</span>
+            </div>
+            <div class="card-body">
+
+                <form asp-action="Edit" asp-route-id="@userId" method="post" autocomplete="off">
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <input type="hidden" asp-for="Email" />
+                    <input type="hidden" asp-for="Role" />
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input value="@Model.Email" class="form-control-plaintext fw-semibold" readonly />
+                    </div>
+
+                    @if (Model.Role == AppRoles.BranchAdmin || Model.Role == AppRoles.BranchEmployee)
+                    {
+                        <div class="mb-3">
+                            <label asp-for="BranchId" class="form-label"></label>
+                            <select asp-for="BranchId" asp-items="Model.BranchOptions" class="form-select">
+                                <option value="">-- Select branch --</option>
+                            </select>
+                        </div>
+                    }
+
+                    @if (Model.Role == AppRoles.Factory || Model.Role == AppRoles.Driver)
+                    {
+                        <div class="mb-3">
+                            <label asp-for="FactoryId" class="form-label"></label>
+                            <select asp-for="FactoryId" asp-items="Model.FactoryOptions" class="form-select">
+                                <option value="">-- Select factory --</option>
+                            </select>
+                        </div>
+                    }
+
+                    @if (Model.Role == AppRoles.Driver)
+                    {
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="LicenseNumber" class="form-label"></label>
+                                <input asp-for="LicenseNumber" class="form-control" />
+                                <span asp-validation-for="LicenseNumber" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="VehiclePlate" class="form-label"></label>
+                                <input asp-for="VehiclePlate" class="form-control" />
+                                <span asp-validation-for="VehiclePlate" class="text-danger"></span>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control" />
+                        <span asp-validation-for="FullName" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="PhoneNumber" class="form-label"></label>
+                        <input asp-for="PhoneNumber" class="form-control" placeholder="07XXXXXXXX" />
+                        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

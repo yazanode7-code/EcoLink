@@ -1,0 +1,120 @@
+﻿@model EcoLink.ViewModels.Users.UserCreateModel
+@{
+    ViewData["Title"] = "Add User";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">Add User</h5>
+            </div>
+            <div class="card-body">
+
+                <form asp-action="Create" method="post" autocomplete="off">
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <!-- ───── Role (أول إشي) ───── -->
+                    <div class="mb-3">
+                        <label asp-for="Role" class="form-label"></label>
+                        <select asp-for="Role" asp-items="Model.RoleOptions" class="form-select">
+                            <option value="">-- Select role --</option>
+                        </select>
+                        <span asp-validation-for="Role" class="text-danger"></span>
+                    </div>
+
+                    <!-- ───── حسب الـ Role ───── -->
+                    <div class="mb-3" data-roles="BranchAdmin">
+                        <label asp-for="BranchId" class="form-label"></label>
+                        <select asp-for="BranchId" asp-items="Model.BranchOptions" class="form-select">
+                            <option value="">-- Select branch --</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3" data-roles="Factory Driver">
+                        <label asp-for="FactoryId" class="form-label"></label>
+                        <select asp-for="FactoryId" asp-items="Model.FactoryOptions" class="form-select">
+                            <option value="">-- Select factory --</option>
+                        </select>
+                    </div>
+
+                    <div class="row" data-roles="Driver">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="LicenseNumber" class="form-label"></label>
+                            <input asp-for="LicenseNumber" class="form-control" />
+                            <span asp-validation-for="LicenseNumber" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="VehiclePlate" class="form-label"></label>
+                            <input asp-for="VehiclePlate" class="form-control" />
+                            <span asp-validation-for="VehiclePlate" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <!-- ───── للكل ───── -->
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control" />
+                        <span asp-validation-for="FullName" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="PhoneNumber" class="form-label"></label>
+                            <input asp-for="PhoneNumber" class="form-control" placeholder="07XXXXXXXX" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Password" class="form-label"></label>
+                            <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="Password" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ConfirmPassword" class="form-label"></label>
+                            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">Create Account</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // بيظهر الحقول اللي إلها علاقة بالـ Role المختار بس
+        const roleSelect = document.getElementById('Role');
+
+        function updateRoleFields() {
+            const role = roleSelect.value;
+            document.querySelectorAll('[data-roles]').forEach(section => {
+                const roles = section.dataset.roles.split(' ');
+                section.style.display = roles.includes(role) ? '' : 'none';
+            });
+        }
+
+        roleSelect.addEventListener('change', updateRoleFields);
+        updateRoleFields();
+    </script>
+}

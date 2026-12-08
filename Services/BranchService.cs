@@ -2,6 +2,7 @@
 using EcoLink.Repositories.Interfaces;
 using EcoLink.Services.Interfaces;
 using EcoLink.ViewModels.Branches;
+using EcoLink.ViewModels.Common;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -118,4 +119,16 @@ public class BranchService : IBranchService
 
         return ServiceResult.Success();
     }
+
+    public async Task<IReadOnlyList<LookupItemModel>> GetLookupAsync()
+    {
+        var branches = await _uow.Branches.GetAllAsync();
+
+        return branches
+            .OrderBy(b => b.Name)
+            .Select(b => new LookupItemModel { Id = b.Id, Name = b.Name })
+            .ToList();
+    }
+
 }
+

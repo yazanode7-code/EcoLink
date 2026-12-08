@@ -85,6 +85,7 @@ public class AccountController : Controller
         var roles = await _userManager.GetRolesAsync(user);
 
         if (roles.Contains(AppRoles.Admin)) return RedirectToAction("Admin", "Dashboard");
+        if (roles.Contains(AppRoles.BranchAdmin)) return RedirectToAction("BranchAdmin", "Dashboard"); 
         if (roles.Contains(AppRoles.BranchEmployee)) return RedirectToAction("Employee", "Dashboard");
         if (roles.Contains(AppRoles.Factory)) return RedirectToAction("Factory", "Dashboard");
         if (roles.Contains(AppRoles.Driver)) return RedirectToAction("Driver", "Dashboard");
