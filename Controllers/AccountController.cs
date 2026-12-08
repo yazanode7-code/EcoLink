@@ -45,10 +45,14 @@ public class AccountController : Controller
 
         var result = await _signInManager.PasswordSignInAsync(
             model.Email, model.Password, model.RememberMe, lockoutOnFailure: true);
-
         if (result.IsLockedOut)
         {
-            ModelState.AddModelError(string.Empty, "Your account is locked. Please try again later.");
+            var lockedUser = await _userManager.FindByEmailAsync(model.Email);
+            var isDeactivated = lockedUser?.LockoutEnd == DateTimeOffset.MaxValue;
+
+            ModelState.AddModelError(string.Empty, isDeactivated
+                ? "Your account has been deactivated. Please contact your administrator."
+                : "Too many failed attempts. Please try again in a few seconds.");
             return View(model);
         }
 
@@ -85,7 +89,7 @@ public class AccountController : Controller
         var roles = await _userManager.GetRolesAsync(user);
 
         if (roles.Contains(AppRoles.Admin)) return RedirectToAction("Admin", "Dashboard");
-        if (roles.Contains(AppRoles.BranchAdmin)) return RedirectToAction("BranchAdmin", "Dashboard"); 
+        if (roles.Contains(AppRoles.BranchAdmin)) return RedirectToAction("BranchAdmin", "Dashboard");
         if (roles.Contains(AppRoles.BranchEmployee)) return RedirectToAction("Employee", "Dashboard");
         if (roles.Contains(AppRoles.Factory)) return RedirectToAction("Factory", "Dashboard");
         if (roles.Contains(AppRoles.Driver)) return RedirectToAction("Driver", "Dashboard");

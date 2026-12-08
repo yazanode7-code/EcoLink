@@ -5,6 +5,7 @@ using EcoLink.ViewModels.Users;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using System.Security.Claims;
 
 namespace EcoLink.Controllers;
 
@@ -133,4 +134,56 @@ public class UsersController : Controller
         AppRoles.BranchEmployee => "Branch Employee",
         _ => role
     };
+
+    // GET: /Users/ResetPassword/5
+    public async Task<IActionResult> ResetPassword(int id)
+    {
+        var model = await _userService.GetForResetPasswordAsync(id);
+        if (model is null)
+            return NotFound();
+
+        ViewData["UserId"] = id;
+        return View(model);
+    }
+
+    // POST: /Users/ResetPassword/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResetPassword(int id, ResetPasswordModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            ViewData["UserId"] = id;
+            return View(model);
+        }
+
+        var result = await _userService.ResetPasswordAsync(id, model.NewPassword);
+        if (!result.Succeeded)
+        {
+            ModelState.AddModelError(string.Empty, result.Error!);
+            ViewData["UserId"] = id;
+            return View(model);
+        }
+
+        TempData["Success"] = $"Password for {model.FullName} has been reset.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    // POST: /Users/ToggleLock/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ToggleLock(int id)
+    {
+        var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        var result = await _userService.ToggleLockAsync(id, currentUserId);
+
+        if (result.Succeeded)
+            TempData["Success"] = "Account status updated.";
+        else
+            TempData["Error"] = result.Error;
+
+        return RedirectToAction(nameof(Index));
+    }
+
 }

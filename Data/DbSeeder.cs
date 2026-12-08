@@ -31,11 +31,7 @@ namespace EcoLink.Data
 
             if (isDevelopment)
             {
-                const string testPassword = "Test@12345";
-                await CreateUserIfMissingAsync(userManager, "branchadmin@ecolink.com", "Test Branch Admin", testPassword, AppRoles.BranchAdmin);
-                await CreateUserIfMissingAsync(userManager, "employee@ecolink.com", "Test Employee", testPassword, AppRoles.BranchEmployee);
-                await CreateUserIfMissingAsync(userManager, "factory@ecolink.com", "Test Factory", testPassword, AppRoles.Factory);
-                await CreateUserIfMissingAsync(userManager, "driver@ecolink.com", "Test Driver", testPassword, AppRoles.Driver);
+                await SeedDevelopmentDataAsync(context, userManager);
             }
         }
 
@@ -67,12 +63,13 @@ namespace EcoLink.Data
             await context.SaveChangesAsync();
         }
 
-        private static async Task CreateUserIfMissingAsync(
+        private static async Task<ApplicationUser> CreateUserIfMissingAsync(
             UserManager<ApplicationUser> userManager,
             string email, string fullName, string password, string role)
         {
-            if (await userManager.FindByEmailAsync(email) != null)
-                return;
+            var existing = await userManager.FindByEmailAsync(email);
+            if (existing != null)
+                return existing;
 
             var user = new ApplicationUser
             {
@@ -90,6 +87,110 @@ namespace EcoLink.Data
             }
 
             await userManager.AddToRoleAsync(user, role);
+            return user;
         }
+
+        private static async Task SeedDevelopmentDataAsync(
+    AppDbContext context,
+    UserManager<ApplicationUser> userManager)
+        {
+            const string testPassword = "Test@12345";
+
+            // ───── 1) فرع تجريبي ومعه محفظة ─────
+            var branch = await context.Branches.FirstOrDefaultAsync(b => b.Name == "Test Branch");
+            if (branch is null)
+            {
+                branch = new Branch
+                {
+                    Name = "Test Branch",
+                    Address = "Al-Salt",
+                    Wallet = new Wallet { Balance = 0 }
+                };
+                context.Branches.Add(branch);
+                await context.SaveChangesAsync();
+            }
+
+            // ───── 2) مصنع تجريبي ─────
+            var factory = await context.Factories.FirstOrDefaultAsync(f => f.Name == "Test Factory");
+            if (factory is null)
+            {
+                factory = new Factory
+                {
+                    Name = "Test Factory",
+                    Address = "Amman",
+                    PhoneNumber = "0790000000"
+                };
+                context.Factories.Add(factory);
+                await context.SaveChangesAsync();
+            }
+
+            // ───── 3) المواد اللي ما إلها مصنع ← المصنع التجريبي ─────
+            var unassigned = await context.MaterialTypes
+                .Where(m => m.FactoryId == null)
+                .ToListAsync();
+            foreach (var material in unassigned)
+                material.FactoryId = factory.Id;
+            if (unassigned.Count > 0)
+                await context.SaveChangesAsync();
+
+            // ───── 4) الحسابات + ربطها ─────
+            var branchAdmin = await CreateUserIfMissingAsync(userManager,
+                "branchadmin@ecolink.com", "Test Branch Admin", testPassword, AppRoles.BranchAdmin);
+            await LinkUserAsync(userManager, branchAdmin, branchId: branch.Id);
+
+            var employee = await CreateUserIfMissingAsync(userManager,
+                "employee@ecolink.com", "Test Employee", testPassword, AppRoles.BranchEmployee);
+            await LinkUserAsync(userManager, employee, branchId: branch.Id);
+
+            var factoryUser = await CreateUserIfMissingAsync(userManager,
+                "factory@ecolink.com", "Test Factory", testPassword, AppRoles.Factory);
+            await LinkUserAsync(userManager, factoryUser, factoryId: factory.Id);
+
+            var driverUser = await CreateUserIfMissingAsync(userManager,
+                "driver@ecolink.com", "Test Driver", testPassword, AppRoles.Driver);
+            await LinkUserAsync(userManager, driverUser, factoryId: factory.Id);
+
+            // ───── 5) سطر السائق ─────
+            var hasDriverRow = await context.Drivers
+                .IgnoreQueryFilters()
+                .AnyAsync(d => d.UserId == driverUser.Id);
+
+            if (!hasDriverRow)
+            {
+                context.Drivers.Add(new Driver
+                {
+                    UserId = driverUser.Id,
+                    LicenseNumber = "TEST-LIC-001",
+                    VehiclePlate = "TEST-001",
+                    IsAvailable = true
+                });
+                await context.SaveChangesAsync();
+            }
+        }
+
+        private static async Task LinkUserAsync(
+            UserManager<ApplicationUser> userManager,
+            ApplicationUser user,
+            int? branchId = null,
+            int? factoryId = null)
+        {
+            var changed = false;
+
+            if (branchId is not null && user.BranchId is null)
+            {
+                user.BranchId = branchId;
+                changed = true;
+            }
+
+            if (factoryId is not null && user.FactoryId is null)
+            {
+                user.FactoryId = factoryId;
+                changed = true;
+            }
+
+            if (changed)
+                await userManager.UpdateAsync(user);
+        }
+
     }
 }
