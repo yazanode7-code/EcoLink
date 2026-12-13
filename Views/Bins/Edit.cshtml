@@ -1,0 +1,57 @@
+@model EcoLink.ViewModels.Bins.BinEditModel
+@{
+    ViewData["Title"] = "Edit Bin";
+    var binId = ViewData["BinId"];
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">Edit Bin</h5>
+            </div>
+            <div class="card-body">
+
+                <form asp-action="Edit" asp-route-id="@binId" method="post">
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    @* ثابت: للعرض بس، وبينبعت مخفي عشان يضل ظاهر إذا صار خطأ *@
+                    <input type="hidden" asp-for="BranchName" />
+
+                    <div class="mb-3">
+                        <div class="text-muted small">Branch</div>
+                        <div class="fw-semibold">@Model.BranchName</div>
+                    </div>
+
+                    <hr />
+
+                    <div class="mb-3">
+                        <label asp-for="MaterialTypeId" class="form-label"></label>
+                        <select asp-for="MaterialTypeId" asp-items="Model.MaterialTypeOptions" class="form-select">
+                            <option value="">-- Select material --</option>
+                        </select>
+                        <span asp-validation-for="MaterialTypeId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="LocationDescription" class="form-label"></label>
+                        <input asp-for="LocationDescription" class="form-control" />
+                        <span asp-validation-for="LocationDescription" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

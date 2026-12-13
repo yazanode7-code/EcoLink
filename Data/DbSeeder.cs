@@ -133,6 +133,22 @@ namespace EcoLink.Data
             if (unassigned.Count > 0)
                 await context.SaveChangesAsync();
 
+
+
+
+            // نقاط تجريبية للمواد اللي لسا ما إلها نقاط
+            var withoutPoints = await context.MaterialTypes
+                .Where(m => m.PointsPerPickup == 0)
+                .ToListAsync();
+            foreach (var material in withoutPoints)
+                material.PointsPerPickup = 100;
+            if (withoutPoints.Count > 0)
+                await context.SaveChangesAsync();
+
+
+
+
+
             // ───── 4) الحسابات + ربطها ─────
             var branchAdmin = await CreateUserIfMissingAsync(userManager,
                 "branchadmin@ecolink.com", "Test Branch Admin", testPassword, AppRoles.BranchAdmin);

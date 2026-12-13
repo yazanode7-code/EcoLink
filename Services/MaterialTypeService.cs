@@ -1,9 +1,12 @@
-﻿using EcoLink.Repositories.Interfaces;
+using EcoLink.Repositories.Interfaces;
 using EcoLink.Services.Interfaces;
+using EcoLink.ViewModels.Common;
 using EcoLink.ViewModels.MaterialTypes;
 
 namespace EcoLink.Services;
 
+// المواد ثابتة (من الـ Seeder). الأدمن بيحدد لكل مادة: المصنع اللي بياخدها،
+// والنقاط اللي بياخدها الفرع كل ما تنجمع حاوية منها
 public class MaterialTypeService : IMaterialTypeService
 {
     private readonly IUnitOfWork _uow;
@@ -37,6 +40,7 @@ public class MaterialTypeService : IMaterialTypeService
                 FactoryName = t.FactoryId is int fid
                     ? factoryNames.GetValueOrDefault(fid)
                     : null,
+                PointsPerPickup = t.PointsPerPickup,
                 BinsCount = binsPerType.GetValueOrDefault(t.Id)
             })
             .ToList();
@@ -51,13 +55,24 @@ public class MaterialTypeService : IMaterialTypeService
         return new MaterialTypeFormModel
         {
             Name = type.Name,
-            FactoryId = type.FactoryId
+            FactoryId = type.FactoryId,
+            PointsPerPickup = type.PointsPerPickup > 0 ? type.PointsPerPickup : null
         };
+    }
+
+    public async Task<IReadOnlyList<LookupItemModel>> GetReadyLookupAsync()
+    {
+        var types = await _uow.MaterialTypes.FindAsync(m => m.FactoryId != null && m.PointsPerPickup > 0);
+
+        return types
+            .OrderBy(t => t.Name)
+            .Select(t => new LookupItemModel { Id = t.Id, Name = t.Name })
+            .ToList();
     }
 
     // ───────────────────────── Write ─────────────────────────
 
-    public async Task<ServiceResult> AssignFactoryAsync(int id, int factoryId)
+    public async Task<ServiceResult> UpdateAsync(int id, int factoryId, int pointsPerPickup)
     {
         var type = await _uow.MaterialTypes.GetByIdAsync(id);
         if (type is null)
@@ -66,7 +81,11 @@ public class MaterialTypeService : IMaterialTypeService
         if (!await _uow.Factories.AnyAsync(f => f.Id == factoryId))
             return ServiceResult.Fail("The selected factory does not exist.");
 
+        if (pointsPerPickup < 1)
+            return ServiceResult.Fail("Points must be at least 1.");
+
         type.FactoryId = factoryId;
+        type.PointsPerPickup = pointsPerPickup;
         await _uow.CompleteAsync();
 
         return ServiceResult.Success();

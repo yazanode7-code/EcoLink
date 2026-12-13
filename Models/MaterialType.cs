@@ -22,5 +22,13 @@ public class MaterialType : BaseEntity
     [Display(Name = "Active")]
     public bool IsActive { get; set; } = true;
 
+
+
+    [Range(0, 100000)]
+    [Display(Name = "Points per Pickup")]
+    public int PointsPerPickup { get; set; }
+
+
+
     public ICollection<Bin> Bins { get; set; } = new List<Bin>();
 }

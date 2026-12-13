@@ -5,6 +5,7 @@ using EcoLink.Repositories;
 using EcoLink.Repositories.Interfaces;
 using EcoLink.Services;
 using EcoLink.Services.Interfaces;
+using EcoLink.Settings;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -58,15 +59,18 @@ builder.Services.AddScoped<IBranchService, BranchService>();
 builder.Services.AddScoped<IMaterialTypeService, MaterialTypeService>();
 builder.Services.AddScoped<IFactoryService, FactoryService>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IBinService, BinService>();
 
+builder.Services.Configure<BinSettings>(builder.Configuration.GetSection("BinSettings"));
 
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();      // ← جديد
+    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();      
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+
 
     await DbSeeder.SeedAsync(context, roleManager, userManager, app.Configuration, app.Environment.IsDevelopment());
 }

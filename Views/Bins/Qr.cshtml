@@ -1,0 +1,60 @@
+@model EcoLink.ViewModels.Bins.BinQrModel
+@{
+    ViewData["Title"] = "Bin QR Code";
+}
+
+<style>
+    @@media print {
+        header, footer, .no-print { display: none !important; }
+        body { margin: 0; }
+        .qr-sticker { border: 2px dashed #000 !important; box-shadow: none !important; }
+    }
+</style>
+
+<div class="no-print">
+    @if (TempData["Success"] is string success)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @success
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @error
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <a asp-action="Index" class="btn btn-outline-secondary">&larr; Back to Bins</a>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-dark" onclick="window.print()">Print</button>
+            <form asp-action="RegenerateQr" asp-route-id="@Model.Id" method="post" class="m-0"
+                  onsubmit="return confirm('Generate a new QR code? The current sticker will stop working.');">
+                <button type="submit" class="btn btn-outline-danger">Regenerate QR</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-center">
+    <div class="qr-sticker card shadow-sm text-center p-4" style="max-width: 420px;">
+        <h4 class="fw-bold text-success mb-1">&#9851; EcoLink</h4>
+        <p class="mb-3">Scan to report this bin is full</p>
+
+        <img src="@Url.Action("QrImage", new { id = Model.Id, v = Model.QRCode })"
+             alt="QR code for this bin" class="img-fluid mx-auto d-block" style="width: 300px;" />
+
+        <hr />
+        <p class="mb-1"><strong>@Model.MaterialName</strong></p>
+        <p class="mb-1">@Model.BranchName</p>
+        <p class="text-muted small mb-0">@Model.LocationDescription</p>
+    </div>
+</div>
+
+<p class="no-print text-center text-muted small mt-3">
+    Link inside the QR: <code>@Model.ReportUrl</code>
+</p>

@@ -1,4 +1,4 @@
-﻿using EcoLink.Constants;
+using EcoLink.Constants;
 using EcoLink.Services.Interfaces;
 using EcoLink.ViewModels.MaterialTypes;
 using Microsoft.AspNetCore.Authorization;
@@ -51,7 +51,7 @@ public class MaterialTypesController : Controller
             return View(model);
         }
 
-        var result = await _materialTypeService.AssignFactoryAsync(id, model.FactoryId!.Value);
+        var result = await _materialTypeService.UpdateAsync(id, model.FactoryId!.Value, model.PointsPerPickup!.Value);
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error!);
@@ -60,7 +60,7 @@ public class MaterialTypesController : Controller
             return View(model);
         }
 
-        TempData["Success"] = $"{model.Name} is now linked to the selected factory.";
+        TempData["Success"] = $"{model.Name} updated successfully.";
         return RedirectToAction(nameof(Index));
     }
 

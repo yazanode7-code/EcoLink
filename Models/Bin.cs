@@ -35,10 +35,7 @@ public class Bin : BaseEntity
     [Display(Name = "QR Code")]
     public string QRCode { get; set; } = string.Empty;
 
-    [Required]
-    [Column(TypeName = "decimal(10,2)")]
-    [Range(0.1, 10000)]
-    public decimal CapacityKg { get; set; }
+   
 
     [Required]
     [Range(1, int.MaxValue)]
