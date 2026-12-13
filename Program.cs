@@ -60,6 +60,9 @@ builder.Services.AddScoped<IMaterialTypeService, MaterialTypeService>();
 builder.Services.AddScoped<IFactoryService, FactoryService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IBinService, BinService>();
+builder.Services.AddScoped<IPickupService, PickupService>();
+builder.Services.AddScoped<IPickupService, PickupService>();
+
 
 builder.Services.Configure<BinSettings>(builder.Configuration.GetSection("BinSettings"));
 

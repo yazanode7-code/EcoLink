@@ -77,7 +77,7 @@
                     <!-- ───── Branch Employee ───── -->
                     @if (User.IsInRole(AppRoles.BranchEmployee))
                     {
-                        @* <li class="nav-item"><a class="nav-link @Active("Pickups")" asp-controller="Pickups" asp-action="Index">Pickup Requests</a></li> *@
+                        <li class="nav-item"><a class="nav-link @Active("Pickups")" asp-controller="Pickups" asp-action="Index">Pickup Requests</a></li>
 
                     }
 
@@ -86,6 +86,7 @@
                     {
                         <li class="nav-item"><a class="nav-link @Active("FactoryDrivers")" asp-controller="FactoryDrivers" asp-action="Index">Drivers</a></li>
                         @* <li class="nav-item"><a class="nav-link @Active("Pickups")" asp-controller="Pickups" asp-action="Index">Pickup Requests</a></li> *@
+                        <li class="nav-item"><a class="nav-link @Active("Pickups")" asp-controller="Pickups" asp-action="Factory">Pickup Requests</a></li>
                         @* <li class="nav-item"><a class="nav-link @Active("Products")" asp-controller="Products" asp-action="Index">Products</a></li> *@
                         @* <li class="nav-item"><a class="nav-link @Active("RewardOrders")" asp-controller="RewardOrders" asp-action="Index">Reward Orders</a></li> *@
                     }

@@ -50,4 +50,9 @@ public class PickupRequest : BaseEntity
 
     [Display(Name = "Completed Date")]
     public DateTime? CompletedDate { get; set; }
+
+
+    [StringLength(500)]
+    [Display(Name = "Return Reason")]
+    public string? ReturnReason { get; set; }
 }

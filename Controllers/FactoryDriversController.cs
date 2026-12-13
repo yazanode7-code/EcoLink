@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using EcoLink.Constants;
 using EcoLink.Services.Interfaces;
 using EcoLink.ViewModels.Users;
@@ -94,6 +94,21 @@ public class FactoryDriversController : Controller
 
         if (result.Succeeded)
             TempData["Success"] = "Driver status updated.";
+        else
+            TempData["Error"] = result.Error;
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // POST: /FactoryDrivers/ToggleDuty/5   ← بالدوام / مش بالدوام
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ToggleDuty(int id)
+    {
+        var result = await _userService.ToggleDriverDutyAsync(CurrentUserId, id);
+
+        if (result.Succeeded)
+            TempData["Success"] = "Driver duty updated.";
         else
             TempData["Error"] = result.Error;
 

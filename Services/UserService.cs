@@ -336,7 +336,8 @@ public class UserService : IUserService
                 PhoneNumber = u.PhoneNumber,
                 LicenseNumber = profiles.GetValueOrDefault(u.Id)?.LicenseNumber,
                 VehiclePlate = profiles.GetValueOrDefault(u.Id)?.VehiclePlate,
-                IsActive = IsActive(u)
+                IsActive = IsActive(u),
+                IsOnDuty = profiles.GetValueOrDefault(u.Id)?.IsAvailable ?? false,
             })
             .ToList();
     }
@@ -375,6 +376,28 @@ public class UserService : IUserService
 
         return await CreateUserWithRoleAsync(user, model.Password, AppRoles.Driver, driverProfile);
     }
+
+
+
+    public async Task<ServiceResult> ToggleDriverDutyAsync(int factoryUserId, int driverUserId)
+    {
+        var check = await CheckManagedUserAsync(factoryUserId, driverUserId);
+        if (!check.Succeeded)
+            return check;
+
+        var profile = (await _uow.Drivers.FindAsync(d => d.UserId == driverUserId)).FirstOrDefault();
+        if (profile is null)
+            return ServiceResult.Fail("Driver profile not found.");
+
+        profile.IsAvailable = !profile.IsAvailable;
+        _uow.Drivers.Update(profile);
+        await _uow.CompleteAsync();
+
+        return ServiceResult.Success();
+    }
+
+
+
 
     // ───────────────────────── Managed users ─────────────────────────
     // BranchAdmin ← موظفين فرعه  |  Factory ← سواقين مصنعه

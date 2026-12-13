@@ -1,4 +1,4 @@
-﻿@model IEnumerable<EcoLink.ViewModels.Users.FactoryDriverListItemModel>
+@model IEnumerable<EcoLink.ViewModels.Users.FactoryDriverListItemModel>
 @{
     ViewData["Title"] = "My Drivers";
 }
@@ -42,6 +42,7 @@ else
                     <th>@Html.DisplayNameFor(model => model.LicenseNumber)</th>
                     <th>@Html.DisplayNameFor(model => model.VehiclePlate)</th>
                     <th class="text-center">@Html.DisplayNameFor(model => model.IsActive)</th>
+                    <th class="text-center">@Html.DisplayNameFor(model => model.IsOnDuty)</th>
                     <th class="text-end">Actions</th>
                 </tr>
             </thead>
@@ -62,6 +63,18 @@ else
                             {
                                 <span class="badge bg-danger">Locked</span>
                             }
+                        </td>
+                        <td class="text-center">
+                            <form asp-action="ToggleDuty" asp-route-id="@driver.Id" method="post" class="d-inline">
+                                @if (driver.IsOnDuty)
+                                {
+                                    <button type="submit" class="btn btn-sm btn-success" title="Click to set off duty">On duty</button>
+                                }
+                                else
+                                {
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary" title="Click to set on duty">Off duty</button>
+                                }
+                            </form>
                         </td>
                         <td class="text-end text-nowrap">
                             <a asp-action="ResetPassword" asp-route-id="@driver.Id"

@@ -396,6 +396,10 @@ namespace EcoLink.Migrations
                     b.Property<int>("ReportedByEmployeeId")
                         .HasColumnType("int");
 
+                    b.Property<string>("ReturnReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("nvarchar(50)");

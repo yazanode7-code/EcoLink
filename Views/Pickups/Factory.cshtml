@@ -1,0 +1,114 @@
+@using EcoLink.Models.Enums
+@model EcoLink.ViewModels.Pickups.FactoryPickupsPageModel
+@{
+    ViewData["Title"] = "Pickup Requests";
+
+    // التبويبات: null = All
+    var tabs = new (PickupStatus? Status, string Text)[]
+    {
+        (PickupStatus.Pending, "Pending"),
+        (PickupStatus.Assigned, "Assigned"),
+        (PickupStatus.Completed, "Completed"),
+        (PickupStatus.Cancelled, "Cancelled"),
+        (null, "All")
+    };
+}
+
+<h2 class="mb-3">Pickup Requests</h2>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @success
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @error
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<ul class="nav nav-tabs mb-3">
+    @foreach (var tab in tabs)
+    {
+        <li class="nav-item">
+            <a class="nav-link @(Model.StatusFilter == tab.Status ? "active" : "")"
+               asp-action="Factory" asp-route-status="@tab.Text">@tab.Text</a>
+        </li>
+    }
+</ul>
+
+@if (!Model.Items.Any())
+{
+    <div class="alert alert-info">No requests here.</div>
+}
+else
+{
+    <div class="card shadow-sm">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Reported</th>
+                    <th>Branch</th>
+                    <th>Material</th>
+                    <th>Location</th>
+                    <th class="text-center">Status</th>
+                    <th>Driver</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Items)
+                {
+                    var (statusText, statusColor) = p.Status switch
+                    {
+                        PickupStatus.Pending => ("Pending", "bg-warning text-dark"),
+                        PickupStatus.Assigned => ("Driver Assigned", "bg-primary"),
+                        PickupStatus.Completed => ("Completed", "bg-success"),
+                        PickupStatus.Cancelled => ("Cancelled", "bg-secondary"),
+                        _ => (p.Status.ToString(), "bg-secondary")
+                    };
+
+                    <tr>
+                        <td class="text-nowrap">@p.ReportedAt.ToLocalTime().ToString("dd/MM HH:mm")</td>
+                        <td>@p.BranchName</td>
+                        <td class="fw-semibold">@p.MaterialName</td>
+                        <td>@p.LocationDescription</td>
+                        <td class="text-center"><span class="badge @statusColor">@statusText</span></td>
+                        <td>
+                            @if (p.Status == PickupStatus.Pending)
+                            {
+                                if (p.ReturnReason is string reason)
+                                {
+                                    <div class="small text-danger mb-1">Returned: @reason</div>
+                                }
+
+                                if (Model.AvailableDrivers.Any())
+                                {
+                                    <form asp-action="Assign" asp-route-id="@p.Id" method="post" class="d-flex gap-1">
+                                        <select name="driverId" asp-items="Model.AvailableDrivers"
+                                                class="form-select form-select-sm" required>
+                                            <option value="">-- Driver --</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-primary">Assign</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">No drivers available</span>
+                                }
+                            }
+                            else
+                            {
+                                <span>@(p.DriverName ?? "—")</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

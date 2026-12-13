@@ -23,6 +23,8 @@ public interface IUserService
     Task<IReadOnlyList<FactoryDriverListItemModel>> GetFactoryDriversAsync(int factoryUserId);
     Task<ServiceResult> CreateFactoryDriverAsync(int factoryUserId, FactoryDriverCreateModel model);
 
+    Task<ServiceResult> ToggleDriverDutyAsync(int factoryUserId, int driverUserId);
+
     // ───── Managed users (Branch Admin → employees, Factory → drivers) ─────
     Task<ResetPasswordModel?> GetManagedUserForResetPasswordAsync(int managerId, int userId);
     Task<ServiceResult> ResetManagedUserPasswordAsync(int managerId, int userId, string newPassword);

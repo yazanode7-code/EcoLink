@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace EcoLink.ViewModels.Users;
 
@@ -20,4 +20,8 @@ public class FactoryDriverListItemModel
 
     [Display(Name = "Status")]
     public bool IsActive { get; set; }
+
+    // زر المصنع: بالدوام ولا لأ (Drivers.IsAvailable)
+    [Display(Name = "On Duty")]
+    public bool IsOnDuty { get; set; }
 }
