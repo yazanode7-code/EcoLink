@@ -53,7 +53,8 @@ else
                         <td class="text-center">
                             @if (branch.Balance is int balance)
                             {
-                                <span class="badge bg-success">@balance pts</span>
+                                <a asp-controller="Wallet" asp-action="Branch" asp-route-id="@branch.Id"
+                                   class="badge bg-success text-decoration-none" title="View transactions">@balance pts</a>
                             }
                             else
                             {

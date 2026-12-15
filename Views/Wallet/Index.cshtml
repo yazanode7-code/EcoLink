@@ -1,0 +1,85 @@
+﻿@using EcoLink.Models.Enums
+@using EcoLink.Constants
+@model EcoLink.ViewModels.Wallets.BranchWalletModel?
+@{
+    ViewData["Title"] = "Branch Wallet";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Branch Wallet</h2>
+
+    @* الأدمن جاي من صفحة الفروع *@
+    @if (User.IsInRole(AppRoles.Admin))
+    {
+        <a asp-controller="Branches" asp-action="Index" class="btn btn-outline-secondary">&larr; Branches</a>
+    }
+</div>
+
+@if (Model is null)
+{
+    <div class="alert alert-warning">
+        No wallet was found for your branch. Please contact the system admin.
+    </div>
+}
+else
+{
+    @* ── الرصيد ── *@
+    <div class="card shadow-sm mb-4">
+        <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+                <p class="text-muted mb-1">@Model.BranchName</p>
+                <h6 class="mb-0">Current balance</h6>
+            </div>
+            <div class="text-end">
+                <span class="display-5 fw-bold text-success">@Model.Balance.ToString("N0")</span>
+                <span class="text-muted">points</span>
+            </div>
+        </div>
+    </div>
+
+    @* ── السجل ── *@
+    <h5 class="mb-2">Transactions</h5>
+
+    if (!Model.Transactions.Any())
+    {
+        <div class="alert alert-info">No transactions yet. Points are added when a driver collects one of your bins.</div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th class="text-center">Type</th>
+                            <th>Details</th>
+                            <th class="text-end">Points</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var t in Model.Transactions)
+                        {
+                            var typeColor = t.Type switch
+                            {
+                                WalletTransactionType.Earned => "bg-success",
+                                WalletTransactionType.Spent => "bg-danger",
+                                WalletTransactionType.Refund => "bg-info text-dark",
+                                _ => "bg-secondary"
+                            };
+
+                            <tr>
+                                <td class="text-nowrap">@t.Date.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="text-center"><span class="badge @typeColor">@t.Type</span></td>
+                                <td>@t.Details</td>
+                                <td class="text-end fw-semibold @(t.IsPositive ? "text-success" : "text-danger")">
+                                    @(t.IsPositive ? "+" : "−")@t.Amount.ToString("N0")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}
