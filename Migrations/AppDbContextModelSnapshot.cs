@@ -544,7 +544,9 @@ namespace EcoLink.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("PickupRequestId");
+                    b.HasIndex("PickupRequestId")
+                        .IsUnique()
+                        .HasFilter("[PickupRequestId] IS NOT NULL");
 
                     b.HasIndex("RewardOrderId");
 

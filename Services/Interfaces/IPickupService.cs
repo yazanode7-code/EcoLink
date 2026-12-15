@@ -14,4 +14,14 @@ public interface IPickupService
     Task<IReadOnlyList<FactoryPickupListItemModel>> GetFactoryPickupsAsync(int factoryUserId, PickupStatus? status);
     Task<IReadOnlyList<LookupItemModel>> GetAvailableDriversAsync(int factoryUserId);
     Task<ServiceResult> AssignDriverAsync(int factoryUserId, int pickupId, int driverUserId);
+
+    // ───── 6C: السائق ─────
+    Task<DriverTaskModel?> GetDriverTaskAsync(int driverUserId);
+    Task<ServiceResult> CollectAsync(int driverUserId, int pickupId);
+    Task<ServiceResult> ReturnAsync(int driverUserId, int pickupId, string? reason);
+
+    // ───── 6D: مسؤول الفرع + الأدمن ─────
+    Task<IReadOnlyList<PickupListItemModel>> GetBranchPickupsAsync(int branchAdminUserId, PickupStatus? status);
+    Task<IReadOnlyList<PickupListItemModel>> GetAllPickupsAsync(PickupStatus? status);
+    Task<ServiceResult> CancelAsync(int branchAdminUserId, int pickupId);
 }

@@ -12,7 +12,9 @@
     string? roleName = null;
     string? dashboardAction = null;
 
-    if (User.IsInRole(AppRoles.Admin)) { roleName = "Admin"; dashboardAction = "Admin";
+    if (User.IsInRole(AppRoles.Admin))
+    {
+        roleName = "Admin"; dashboardAction = "Admin";
     }
     else if (User.IsInRole(AppRoles.BranchAdmin)) { roleName = "Branch Admin"; dashboardAction = "BranchAdmin"; }
     else if (User.IsInRole(AppRoles.BranchEmployee)) { roleName = "Branch Employee"; dashboardAction = "Employee"; }
@@ -59,8 +61,9 @@
                         <li class="nav-item"><a class="nav-link @Active("Users")" asp-controller="Users" asp-action="Index">Users</a></li>
                         <li class="nav-item"><a class="nav-link @Active("MaterialTypes")" asp-controller="MaterialTypes" asp-action="Index">Material Types</a></li>
                         <li class="nav-item"><a class="nav-link @Active("Factories")" asp-controller="Factories" asp-action="Index">Factories</a></li>
-                    
+
                         <li class="nav-item"><a class="nav-link @Active("Bins")" asp-controller="Bins" asp-action="Index">Bins</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Pickups")" asp-controller="Pickups" asp-action="All">Pickup Requests</a></li>
                     }
 
 
@@ -70,6 +73,7 @@
                     {
                         <li class="nav-item"><a class="nav-link @Active("BranchEmployees")" asp-controller="BranchEmployees" asp-action="Index">Employees</a></li>
                         <li class="nav-item"><a class="nav-link @Active("Bins")" asp-controller="Bins" asp-action="Index">Bins</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Pickups")" asp-controller="Pickups" asp-action="Branch">Pickup Requests</a></li>
                         <!--<li class="nav-item"><a class="nav-link @Active("Wallet")" asp-controller="Wallet" asp-action="Index">Wallet</a></li>-->
                         @* <li class="nav-item"><a class="nav-link @Active("Rewards")" asp-controller="Rewards" asp-action="Index">Rewards</a></li> *@
                     }
@@ -77,15 +81,13 @@
                     <!-- ───── Branch Employee ───── -->
                     @if (User.IsInRole(AppRoles.BranchEmployee))
                     {
-                        <li class="nav-item"><a class="nav-link @Active("Pickups")" asp-controller="Pickups" asp-action="Index">Pickup Requests</a></li>
-
+                        @* الموظف ما إله قائمة: بيفتح صفحة البلاغ من الـ QR مباشرة *@
                     }
 
                     <!-- ───── Factory ───── -->
                     @if (User.IsInRole(AppRoles.Factory))
                     {
                         <li class="nav-item"><a class="nav-link @Active("FactoryDrivers")" asp-controller="FactoryDrivers" asp-action="Index">Drivers</a></li>
-                        @* <li class="nav-item"><a class="nav-link @Active("Pickups")" asp-controller="Pickups" asp-action="Index">Pickup Requests</a></li> *@
                         <li class="nav-item"><a class="nav-link @Active("Pickups")" asp-controller="Pickups" asp-action="Factory">Pickup Requests</a></li>
                         @* <li class="nav-item"><a class="nav-link @Active("Products")" asp-controller="Products" asp-action="Index">Products</a></li> *@
                         @* <li class="nav-item"><a class="nav-link @Active("RewardOrders")" asp-controller="RewardOrders" asp-action="Index">Reward Orders</a></li> *@
@@ -94,7 +96,7 @@
                     <!-- ───── Driver ───── -->
                     @if (User.IsInRole(AppRoles.Driver))
                     {
-                        @* <li class="nav-item"><a class="nav-link @Active("Deliveries")" asp-controller="Deliveries" asp-action="Index">My Tasks</a></li> *@
+                        <li class="nav-item"><a class="nav-link @Active("Pickups")" asp-controller="Pickups" asp-action="MyTask">My Task</a></li>
                     }
                 </ul>
 

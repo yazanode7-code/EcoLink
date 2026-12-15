@@ -7,21 +7,26 @@ using EcoLink.ViewModels.Common;
 using EcoLink.ViewModels.Pickups;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using EcoLink.Settings;
+using Microsoft.Extensions.Options;
 
 namespace EcoLink.Services;
 
 // رحلة طلب الجمع (القواعد مؤكدة من يزن 2026-12-13):
 // الموظف بيبلّغ ← Pending ← المصنع بيعيّن سائق ← Assigned ← السائق بيكبس Collected ← Completed
 // السائق بيرجّع مع سبب ← Pending  |  مسؤول الفرع بيلغي (قبل Completed) ← Cancelled
+// مين بيشوف: المصنع طلباته، السائق مهمته، مسؤول الفرع طلبات فرعه، الأدمن الكل
 public class PickupService : IPickupService
 {
     private readonly IUnitOfWork _uow;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly BinSettings _binSettings;
 
-    public PickupService(IUnitOfWork uow, UserManager<ApplicationUser> userManager)
+    public PickupService(IUnitOfWork uow, UserManager<ApplicationUser> userManager, IOptions<BinSettings> binSettings)
     {
         _uow = uow;
         _userManager = userManager;
+        _binSettings = binSettings.Value;   // الحجم الموحّد من appsettings (60 كيلو)
     }
 
     // ───────────────────────── 6A: الموظف بيبلّغ ─────────────────────────
@@ -135,6 +140,181 @@ public class PickupService : IPickupService
         return ServiceResult.Success();
     }
 
+    // ───────────────────────── 6C: السائق ─────────────────────────
+
+    // مهمته الحالية (طلب Assigned إله)، أو null إذا فاضي
+    public async Task<DriverTaskModel?> GetDriverTaskAsync(int driverUserId)
+    {
+        var pickup = (await _uow.PickupRequests.FindAsync(p =>
+                p.DriverId == driverUserId && p.Status == PickupStatus.Assigned))
+            .FirstOrDefault();
+
+        if (pickup is null)
+            return null;
+
+        var bin = await _uow.Bins.GetByIdAsync(pickup.BinId);
+        var branch = bin is null ? null : await _uow.Branches.GetByIdAsync(bin.BranchId);
+        var material = bin is null ? null : await _uow.MaterialTypes.GetByIdAsync(bin.MaterialTypeId);
+
+        return new DriverTaskModel
+        {
+            Id = pickup.Id,
+            ReportedAt = pickup.CreatedAt,
+            BranchName = branch?.Name ?? "—",
+            LocationDescription = bin?.LocationDescription ?? "—",
+            MaterialName = material?.Name ?? "—",
+            Points = material?.PointsPerPickup ?? 0
+        };
+    }
+
+    // Collected: الطلب بيخلص + النقاط بتنزل بمحفظة الفرع + الحاوية بترجع Available
+    public async Task<ServiceResult> CollectAsync(int driverUserId, int pickupId)
+    {
+        var pickup = await _uow.PickupRequests.GetByIdAsync(pickupId);
+
+        // لازم يكون إله، ولسا Assigned (ممكن مسؤول الفرع لغاه بهالوقت)
+        if (pickup is null || pickup.DriverId != driverUserId)
+            return ServiceResult.Fail("Task not found.");
+
+        if (pickup.Status != PickupStatus.Assigned)
+            return ServiceResult.Fail("This task is no longer active.");
+
+        var bin = await _uow.Bins.GetByIdAsync(pickup.BinId);
+        if (bin is null)
+            return ServiceResult.Fail("The bin of this task wasn't found.");
+
+        var material = await _uow.MaterialTypes.GetByIdAsync(bin.MaterialTypeId);
+        if (material is null || material.PointsPerPickup < 1)
+            return ServiceResult.Fail("This material has no points set. Contact the system admin.");
+
+        // FindAsync = AsNoTracking ← لازم Update() تحت
+        var wallet = (await _uow.Wallets.FindAsync(w => w.BranchId == bin.BranchId)).FirstOrDefault();
+        if (wallet is null)
+            return ServiceResult.Fail("The branch wallet wasn't found. Contact the system admin.");
+
+        var points = material.PointsPerPickup;
+
+        // 1) الطلب (snapshots: النقاط والوزن وقت الجمع)
+        pickup.Status = PickupStatus.Completed;
+        pickup.PointsEarned = points;
+        pickup.WeightKg = _binSettings.CapacityKg;
+        pickup.CompletedDate = DateTime.UtcNow;
+
+        // 2) المحفظة + حركة Earned مربوطة بالطلب
+        wallet.Balance += points;
+        _uow.Wallets.Update(wallet);
+
+        await _uow.WalletTransactions.AddAsync(new WalletTransaction
+        {
+            WalletId = wallet.Id,
+            Amount = points,
+            Type = WalletTransactionType.Earned,
+            PickupRequestId = pickup.Id
+        });
+
+        // 3) الحاوية فاضية وجاهزة
+        bin.Status = BinStatus.Available;
+
+        // كل التغييرات بحفظة وحدة = Transaction وحدة (يا بينحفظوا كلهم يا ولا إشي)
+        try
+        {
+            await _uow.CompleteAsync();
+        }
+        catch (DbUpdateException)
+        {
+            // ضغطتين ورا بعض: الـ Unique Index على PickupRequestId بيمنع النقاط تنزل مرتين
+            return ServiceResult.Fail("This task was already collected.");
+        }
+
+        return ServiceResult.Success();
+    }
+
+    // Return: السائق بيرجّع المهمة مع سبب إجباري ← Pending، والمصنع بيشوف السبب
+    public async Task<ServiceResult> ReturnAsync(int driverUserId, int pickupId, string? reason)
+    {
+        reason = reason?.Trim();
+
+        if (string.IsNullOrEmpty(reason))
+            return ServiceResult.Fail("Please write why you're returning this task.");
+
+        if (reason.Length > 500)
+            return ServiceResult.Fail("The reason can't be longer than 500 characters.");
+
+        var pickup = await _uow.PickupRequests.GetByIdAsync(pickupId);
+        if (pickup is null || pickup.DriverId != driverUserId)
+            return ServiceResult.Fail("Task not found.");
+
+        if (pickup.Status != PickupStatus.Assigned)
+            return ServiceResult.Fail("This task is no longer active.");
+
+        pickup.Status = PickupStatus.Pending;
+        pickup.DriverId = null;          // السائق صار فاضي
+        pickup.ReturnReason = reason;    // آخر سبب بس
+        await _uow.CompleteAsync();
+
+        return ServiceResult.Success();
+    }
+
+    // ───────────────────────── 6D: مسؤول الفرع + الأدمن ─────────────────────────
+
+    // طلبات فرعه بس (الطلب ما فيه BranchId، فبنوصله عن طريق حاويات الفرع)
+    public async Task<IReadOnlyList<PickupListItemModel>> GetBranchPickupsAsync(
+        int branchAdminUserId, PickupStatus? status)
+    {
+        var branchId = await GetBranchIdOfAsync(branchAdminUserId);
+        if (branchId is null)
+            return new List<PickupListItemModel>();
+
+        var binIds = (await _uow.Bins.FindAsync(b => b.BranchId == branchId))
+            .Select(b => b.Id)
+            .ToList();
+
+        var pickups = status is null
+            ? await _uow.PickupRequests.FindAsync(p => binIds.Contains(p.BinId))
+            : await _uow.PickupRequests.FindAsync(p => binIds.Contains(p.BinId) && p.Status == status);
+
+        return await MapToPickupListAsync(pickups);
+    }
+
+    // الأدمن: كل الطلبات (عرض بس)
+    public async Task<IReadOnlyList<PickupListItemModel>> GetAllPickupsAsync(PickupStatus? status)
+    {
+        var pickups = status is null
+            ? await _uow.PickupRequests.GetAllAsync()
+            : await _uow.PickupRequests.FindAsync(p => p.Status == status);
+
+        return await MapToPickupListAsync(pickups);
+    }
+
+    
+    public async Task<ServiceResult> CancelAsync(int branchAdminUserId, int pickupId)
+    {
+        var branchId = await GetBranchIdOfAsync(branchAdminUserId);
+        if (branchId is null)
+            return ServiceResult.Fail("Your account isn't linked to a branch.");
+
+        var pickup = await _uow.PickupRequests.GetByIdAsync(pickupId);
+        if (pickup is null)
+            return ServiceResult.Fail("Pickup request not found.");
+
+        var bin = await _uow.Bins.GetByIdAsync(pickup.BinId);
+
+        // طلب فرع تاني = مش موجود بالنسبة إله
+        if (bin is null || bin.BranchId != branchId)
+            return ServiceResult.Fail("Pickup request not found.");
+
+        if (pickup.Status != PickupStatus.Pending)
+            return ServiceResult.Fail("Only pending requests can be cancelled.");
+
+
+
+        pickup.Status = PickupStatus.Cancelled;   
+        bin.Status = BinStatus.Available;
+        await _uow.CompleteAsync();
+
+        return ServiceResult.Success();
+    }
+
     // ───────────────────────── Helpers ─────────────────────────
 
     private async Task<(ReportBinState State, Bin? Bin, MaterialType? Material)> CheckBinForReportAsync(
@@ -167,6 +347,56 @@ public class PickupService : IPickupService
             return (ReportBinState.NotAvailable, bin, material);
 
         return (ReportBinState.CanReport, bin, material);
+    }
+
+    // رقم الفرع لحساب BranchAdmin (من الداتابيس)، أو null
+    private async Task<int?> GetBranchIdOfAsync(int userId)
+    {
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        if (user?.BranchId is not int branchId)
+            return null;
+
+        return await _userManager.IsInRoleAsync(user, AppRoles.BranchAdmin) ? branchId : null;
+    }
+
+    // طلبات ← سطور جدول مسؤول الفرع / الأدمن (كل الأسماء بدفعة وحدة، بدون N+1)
+    private async Task<IReadOnlyList<PickupListItemModel>> MapToPickupListAsync(IReadOnlyList<PickupRequest> pickups)
+    {
+        if (pickups.Count == 0)
+            return new List<PickupListItemModel>();
+
+        var binIds = pickups.Select(p => p.BinId).Distinct().ToList();
+        var bins = (await _uow.Bins.FindAsync(b => binIds.Contains(b.Id))).ToDictionary(b => b.Id);
+        var branchNames = (await _uow.Branches.GetAllAsync()).ToDictionary(b => b.Id, b => b.Name);
+        var materialNames = (await _uow.MaterialTypes.GetAllAsync()).ToDictionary(m => m.Id, m => m.Name);
+        var factoryNames = (await _uow.Factories.GetAllAsync()).ToDictionary(f => f.Id, f => f.Name);
+
+        var driverIds = pickups.Where(p => p.DriverId != null).Select(p => p.DriverId!.Value).Distinct().ToList();
+        var driverNames = await _userManager.Users
+            .Where(u => driverIds.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.FullName);
+
+        return pickups
+            .Select(p =>
+            {
+                var bin = bins.GetValueOrDefault(p.BinId);
+                return new PickupListItemModel
+                {
+                    Id = p.Id,
+                    ReportedAt = p.CreatedAt,
+                    BranchName = bin is null ? "—" : branchNames.GetValueOrDefault(bin.BranchId) ?? "—",
+                    MaterialName = bin is null ? "—" : materialNames.GetValueOrDefault(bin.MaterialTypeId) ?? "—",
+                    LocationDescription = bin?.LocationDescription ?? "—",
+                    FactoryName = p.FactoryId is int fid ? factoryNames.GetValueOrDefault(fid) ?? "—" : "—",
+                    DriverName = p.DriverId is int did ? driverNames.GetValueOrDefault(did) : null,
+                    Status = p.Status,
+                    PointsEarned = p.PointsEarned,
+                    CompletedDate = p.CompletedDate
+                };
+            })
+            .OrderBy(p => p.Status == PickupStatus.Pending ? 0 : p.Status == PickupStatus.Assigned ? 1 : 2)
+            .ThenByDescending(p => p.ReportedAt)
+            .ToList();
     }
 
     // رقم المصنع لحساب Factory (من الداتابيس)، أو null

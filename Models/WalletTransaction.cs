@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EcoLink.Models;
 
+[Index(nameof(PickupRequestId), IsUnique = true)]
 public class WalletTransaction : BaseEntity
 {
     [Required]
