@@ -1,6 +1,22 @@
-﻿@{
-    ViewData["Title"] = "Employee Dashboard";
+@model EcoLink.ViewModels.Dashboard.EmployeeDashboardModel
+@{
+    ViewData["Title"] = "Home";
 }
 
-<h1>Employee Dashboard</h1>
-<p>Logged in as: @User.Identity?.Name</p>
+@* الموظف شغله الوحيد: يمسح QR الحاوية لما تتعبى *@
+<div class="mx-auto text-center" style="max-width: 420px;">
+    <div style="font-size: 4rem;">&#128247;</div>
+    <h3 class="fw-bold">Bin full?</h3>
+    <p class="text-muted mb-4">@Model.BranchName</p>
+
+    <div class="card shadow-sm text-start">
+        <div class="card-body">
+            <ol class="mb-0">
+                <li class="mb-2">Open your phone's camera.</li>
+                <li class="mb-2">Point it at the QR code on the bin.</li>
+                <li class="mb-2">Open the link that appears.</li>
+                <li>Press <strong>Report Full</strong>. The factory will be notified.</li>
+            </ol>
+        </div>
+    </div>
+</div>

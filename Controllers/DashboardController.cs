@@ -1,58 +1,60 @@
-﻿using EcoLink.Constants;
-using EcoLink.Models;
-using EcoLink.Models.Enums;
-using EcoLink.Repositories.Interfaces;
+﻿using System.Security.Claims;
+using EcoLink.Constants;
+using EcoLink.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EcoLink.Controllers;
 
+// الصفحة الرئيسية لكل دور (اللوجن بيحوّل لهون حسب الدور)
 [Authorize]
 public class DashboardController : Controller
 {
-    private readonly IUnitOfWork _uow;
+    private readonly IDashboardService _dashboardService;
 
-    public DashboardController(IUnitOfWork uow)
+    public DashboardController(IDashboardService dashboardService)
     {
-        _uow = uow;
+        _dashboardService = dashboardService;
     }
 
+    private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Admin()
     {
-        ViewBag.BranchesCount = await _uow.Branches.CountAsync();
-        ViewBag.BinsCount = await _uow.Bins.CountAsync();
-        ViewBag.FactoriesCount = await _uow.Factories.CountAsync();
-        ViewBag.PendingCount = await _uow.PickupRequests
-            .CountAsync(p => p.Status == PickupStatus.Pending);
-
-        var branches = await _uow.Branches.GetAllAsync();
-        return View(branches);
+        return View(await _dashboardService.GetAdminAsync());
     }
 
     [Authorize(Roles = AppRoles.BranchAdmin)]
-    public IActionResult BranchAdmin()
+    public async Task<IActionResult> BranchAdmin()
     {
-        return View();
+        var model = await _dashboardService.GetBranchAdminAsync(CurrentUserId);
+        if (model is null)
+            return NotFound();
+
+        return View(model);
     }
 
-
     [Authorize(Roles = AppRoles.BranchEmployee)]
-    public IActionResult Employee()
+    public async Task<IActionResult> Employee()
     {
-        return View();
+        return View(await _dashboardService.GetEmployeeAsync(CurrentUserId));
     }
 
     [Authorize(Roles = AppRoles.Factory)]
-    public IActionResult Factory()
+    public async Task<IActionResult> Factory()
     {
-        return View();
+        var model = await _dashboardService.GetFactoryAsync(CurrentUserId);
+        if (model is null)
+            return NotFound();
+
+        return View(model);
     }
 
+    // السائق شغله كله بصفحة My Task
     [Authorize(Roles = AppRoles.Driver)]
     public IActionResult Driver()
     {
-        return View();
+        return RedirectToAction("MyTask", "Pickups");
     }
 }

@@ -1,77 +1,69 @@
-﻿@model IReadOnlyList<EcoLink.Models.Branch>
+@model EcoLink.ViewModels.Dashboard.AdminDashboardModel
 @{
     ViewData["Title"] = "Admin Dashboard";
+
+    // (العنوان، الرقم، اللون، الكنترولر، الأكشن)
+    var cards = new (string Title, int Value, string Color, string Controller, string Action)[]
+    {
+        ("Branches", Model.BranchesCount, "primary", "Branches", "Index"),
+        ("Bins", Model.BinsCount, "primary", "Bins", "Index"),
+        ("Factories", Model.FactoriesCount, "primary", "Factories", "Index"),
+        ("Pending Pickups", Model.PendingPickups, "warning", "Pickups", "All"),
+        ("Pending Reward Orders", Model.PendingRewardOrders, "warning", "RewardOrders", "All"),
+        ("Points in All Branches", Model.TotalPoints, "success", "Branches", "Index")
+    };
 }
 
-<h2 class="mb-4">Admin Dashboard </h2>
+<h2 class="mb-4">Admin Dashboard</h2>
 
-<
-<div class="row mb-4">
-    <div class="col-md-4">
-        <div class="card text-center">
-            <div class="card-body">
-                <h6 class="text-muted">Branches</h6>
-                <h2>@ViewBag.BranchesCount</h2>
-            </div>
+<div class="row row-cols-2 row-cols-md-3 g-3 mb-4">
+    @foreach (var c in cards)
+    {
+        <div class="col">
+            <a asp-controller="@c.Controller" asp-action="@c.Action" class="text-decoration-none">
+                <div class="card shadow-sm h-100 border-start border-4 border-@c.Color">
+                    <div class="card-body">
+                        <h6 class="text-muted mb-1">@c.Title</h6>
+                        <h2 class="fw-bold mb-0 text-body">@c.Value.ToString("N0")</h2>
+                    </div>
+                </div>
+            </a>
         </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card text-center">
-            <div class="card-body">
-                <h6 class="text-muted">Bins</h6>
-                <h2>@ViewBag.BinsCount</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card text-center">
-            <div class="card-body">
-                <h6 class="text-muted">Factories</h6>
-                <h2>@ViewBag.FactoriesCount</h2>
-            </div>
-        </div>
-    </div>
+    }
 </div>
 
-
-
-<div class="card">
-    <div class="card-header">Branches (@Model.Count)</div>
-    <div class="card-body p-0">
-        @if (Model.Count == 0)
-        {
-            <p class="text-muted p-3 mb-0">No branches yet. Add one above.</p>
-        }
-        else
-        {
-            <table class="table table-striped mb-0">
-                <thead>
+<div class="card shadow-sm">
+    <div class="card-header fw-semibold">Top Branches by Points</div>
+    @if (!Model.TopBranches.Any())
+    {
+        <p class="text-muted p-3 mb-0">No branches yet.</p>
+    }
+    else
+    {
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 50px;">#</th>
+                    <th>Branch</th>
+                    <th class="text-center">Completed Pickups</th>
+                    <th class="text-end">Balance</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ var rank = 1; }
+                @foreach (var b in Model.TopBranches)
+                {
                     <tr>
-                        <th>Id</th>
-                        <th>Name</th>
-                        <th>Address</th>
-                        <th>Created At</th>
-                        <th></th>
+                        <td class="fw-bold">@(rank++)</td>
+                        <td>@b.Name</td>
+                        <td class="text-center">@b.CompletedPickups</td>
+                        <td class="text-end">
+                            <a asp-controller="Wallet" asp-action="Branch" asp-route-id="@b.Id"
+                               class="badge bg-success text-decoration-none">@b.Balance.ToString("N0") pts</a>
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach (var b in Model)
-                    {
-                        <tr>
-                            <td>@b.Id</td>
-                            <td>@b.Name</td>
-                            <td>@(b.Address ?? "-")</td>
-                            <td>@b.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
-                            <td>
-                                <form asp-action="DeleteTestBranch" asp-route-id="@b.Id" method="post"
-                                      onsubmit="return confirm('Delete @b.Name?');">
-                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
-                                </form>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        }
-    </div>
+                }
+            </tbody>
+        </table>
+    }
 </div>
