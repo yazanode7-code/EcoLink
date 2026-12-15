@@ -1,0 +1,21 @@
+@model EcoLink.ViewModels.RewardOrders.DeliveryTaskModel
+
+@* مهمة توصيل جائزة: بتنعرض جوا صفحة My Task تبعت السائق *@
+<div class="card shadow-sm border-primary">
+    <div class="card-body">
+        <span class="badge bg-primary mb-2">Reward delivery</span>
+        <h3 class="fw-bold mb-1">@Model.ProductName × @Model.Quantity</h3>
+        <p class="mb-1">&#127970; @Model.BranchName</p>
+        @if (!string.IsNullOrWhiteSpace(Model.BranchAddress))
+        {
+            <p class="text-muted small mb-0">&#128205; @Model.BranchAddress</p>
+        }
+    </div>
+</div>
+
+<form asp-controller="RewardOrders" asp-action="Deliver" asp-route-id="@Model.Id" method="post" class="mt-3"
+      onsubmit="this.querySelector('button').disabled = true;">
+    <button type="submit" class="btn btn-primary btn-lg w-100 py-3">
+        Delivered
+    </button>
+</form>

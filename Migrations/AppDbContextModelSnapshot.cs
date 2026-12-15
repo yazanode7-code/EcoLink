@@ -459,6 +459,10 @@ namespace EcoLink.Migrations
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
+                    b.Property<string>("RejectReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<int>("RequestedByEmployeeId")
                         .HasColumnType("int");
 

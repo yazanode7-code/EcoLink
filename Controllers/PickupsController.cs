@@ -13,10 +13,12 @@ namespace EcoLink.Controllers;
 public class PickupsController : Controller
 {
     private readonly IPickupService _pickupService;
+    private readonly IRewardOrderService _rewardOrderService;
 
-    public PickupsController(IPickupService pickupService)
+    public PickupsController(IPickupService pickupService, IRewardOrderService rewardOrderService)
     {
         _pickupService = pickupService;
+        _rewardOrderService = rewardOrderService;
     }
 
     private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -92,6 +94,8 @@ public class PickupsController : Controller
     public async Task<IActionResult> MyTask()
     {
         var model = await _pickupService.GetDriverTaskAsync(CurrentUserId);
+        if (model is null)
+            ViewData["Delivery"] = await _rewardOrderService.GetDriverDeliveryAsync(CurrentUserId);
         return View(model);   // null = ما عنده مهمة
     }
 

@@ -423,11 +423,16 @@ public class PickupService : IPickupService
             .Select(d => d.UserId)
             .ToHashSet();
 
-        // مشغول = عنده طلب Assigned (منحسبها، مش مخزّنة)
         var busyIds = (await _uow.PickupRequests.FindAsync(p =>
                 p.Status == PickupStatus.Assigned && p.DriverId != null && ids.Contains(p.DriverId.Value)))
             .Select(p => p.DriverId!.Value)
             .ToHashSet();
+
+        var deliveringIds = (await _uow.RewardOrders.FindAsync(o =>
+                o.Status == RewardOrderStatus.OutForDelivery && o.DriverId != null && ids.Contains(o.DriverId.Value)))
+            .Select(o => o.DriverId!.Value);
+
+        busyIds.UnionWith(deliveringIds);
 
         return factoryDrivers
             .Where(u => onDutyIds.Contains(u.Id) && !busyIds.Contains(u.Id))

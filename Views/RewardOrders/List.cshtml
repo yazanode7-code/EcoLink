@@ -1,0 +1,194 @@
+@using EcoLink.Models.Enums
+@model EcoLink.ViewModels.RewardOrders.RewardOrdersPageModel
+@{
+    ViewData["Title"] = Model.Title;
+
+    // التبويبات: (الحالة، القيمة بالرابط، النص)
+    var tabs = new (RewardOrderStatus? Status, string Value, string Text)[]
+    {
+        (RewardOrderStatus.Pending, "Pending", "Pending"),
+        (RewardOrderStatus.Approved, "Approved", "Approved"),
+        (RewardOrderStatus.OutForDelivery, "OutForDelivery", "Out for Delivery"),
+        (RewardOrderStatus.Delivered, "Delivered", "Delivered"),
+        (RewardOrderStatus.Rejected, "Rejected", "Rejected"),
+        (RewardOrderStatus.Cancelled, "Cancelled", "Cancelled"),
+        (null, "All", "All")
+    };
+
+    // بنبعته مع الأزرار عشان نرجع لنفس التبويب
+    var currentTab = Model.StatusFilter?.ToString() ?? "All";
+}
+
+@* صفحة وحدة لثلاث صفحات: Branch (مسؤول الفرع)، Factory (المصنع)، All (الأدمن) *@
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">@Model.Title</h2>
+    @if (Model.CanCancel)
+    {
+        <a asp-action="Catalog" class="btn btn-success">+ Order a reward</a>
+    }
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @success
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @error
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<ul class="nav nav-tabs mb-3">
+    @foreach (var tab in tabs)
+    {
+        <li class="nav-item">
+            <a class="nav-link @(Model.StatusFilter == tab.Status ? "active" : "")"
+               asp-action="@Model.ActionName" asp-route-status="@tab.Value">@tab.Text</a>
+        </li>
+    }
+</ul>
+
+@if (!Model.Items.Any())
+{
+    <div class="alert alert-info">No orders here.</div>
+}
+else
+{
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Ordered</th>
+                        @if (Model.ShowBranch)
+                        {
+                            <th>Branch</th>
+                        }
+                        @if (Model.ShowFactory)
+                        {
+                            <th>Factory</th>
+                        }
+                        <th>Product</th>
+                        <th class="text-center">Qty</th>
+                        <th class="text-end">Points</th>
+                        <th class="text-center">Status</th>
+                        <th>Driver</th>
+                        @if (Model.CanCancel || Model.CanManage)
+                        {
+                            <th></th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in Model.Items)
+                    {
+                        var (statusText, statusColor) = o.Status switch
+                        {
+                            RewardOrderStatus.Pending => ("Pending", "bg-warning text-dark"),
+                            RewardOrderStatus.Approved => ("Approved", "bg-info text-dark"),
+                            RewardOrderStatus.OutForDelivery => ("Out for Delivery", "bg-primary"),
+                            RewardOrderStatus.Delivered => ("Delivered", "bg-success"),
+                            RewardOrderStatus.Rejected => ("Rejected", "bg-danger"),
+                            RewardOrderStatus.Cancelled => ("Cancelled", "bg-secondary"),
+                            _ => (o.Status.ToString(), "bg-secondary")
+                        };
+
+                        <tr>
+                            <td class="text-nowrap">@o.OrderedAt.ToLocalTime().ToString("dd/MM HH:mm")</td>
+                            @if (Model.ShowBranch)
+                            {
+                                <td>@o.BranchName</td>
+                            }
+                            @if (Model.ShowFactory)
+                            {
+                                <td>@o.FactoryName</td>
+                            }
+                            <td class="fw-semibold">@o.ProductName</td>
+                            <td class="text-center">@o.Quantity</td>
+                            <td class="text-end">@o.PointsSpent.ToString("N0")</td>
+                            <td class="text-center">
+                                <span class="badge @statusColor">@statusText</span>
+                                @if (o.DeliveredDate is DateTime done)
+                                {
+                                    <div class="small text-muted">@done.ToLocalTime().ToString("dd/MM HH:mm")</div>
+                                }
+                                @if (o.Status == RewardOrderStatus.Rejected && o.RejectReason is string reason)
+                                {
+                                    <div class="small text-danger">@reason</div>
+                                }
+                            </td>
+                            <td>@(o.DriverName ?? "—")</td>
+
+                            @* ── مسؤول الفرع: إلغاء (Pending بس) ── *@
+                            @if (Model.CanCancel)
+                            {
+                                <td class="text-end">
+                                    @if (o.Status == RewardOrderStatus.Pending)
+                                    {
+                                        <form asp-action="Cancel" asp-route-id="@o.Id" asp-route-status="@currentTab"
+                                              method="post" class="d-inline"
+                                              onsubmit="return confirm('Cancel this order? The points will be returned.');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                                        </form>
+                                    }
+                                </td>
+                            }
+
+                            @* ── المصنع: موافقة / رفض (Pending)، تعيين سائق (Approved) ── *@
+                            @if (Model.CanManage)
+                            {
+                                <td class="text-end" style="min-width: 230px;">
+                                    @if (o.Status == RewardOrderStatus.Pending)
+                                    {
+                                        <form asp-action="Approve" asp-route-id="@o.Id" asp-route-status="@currentTab"
+                                              method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                        </form>
+
+                                        <button class="btn btn-sm btn-outline-danger" type="button"
+                                                data-bs-toggle="collapse" data-bs-target="#reject-@o.Id">
+                                            Reject
+                                        </button>
+
+                                        <div class="collapse mt-2" id="reject-@o.Id">
+                                            <form asp-action="Reject" asp-route-id="@o.Id" asp-route-status="@currentTab"
+                                                  method="post" class="d-flex gap-1">
+                                                <input type="text" name="reason" class="form-control form-control-sm"
+                                                       placeholder="Reason (required)" maxlength="500" required />
+                                                <button type="submit" class="btn btn-sm btn-danger">Send</button>
+                                            </form>
+                                        </div>
+                                    }
+                                    else if (o.Status == RewardOrderStatus.Approved)
+                                    {
+                                        if (Model.AvailableDrivers.Any())
+                                        {
+                                            <form asp-action="Assign" asp-route-id="@o.Id" asp-route-status="@currentTab"
+                                                  method="post" class="d-flex gap-1">
+                                                <select name="driverId" asp-items="Model.AvailableDrivers"
+                                                        class="form-select form-select-sm" required>
+                                                    <option value="">-- Driver --</option>
+                                                </select>
+                                                <button type="submit" class="btn btn-sm btn-primary">Send</button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">No drivers available</span>
+                                        }
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -1,0 +1,65 @@
+@model EcoLink.ViewModels.RewardOrders.CatalogPageModel
+@{
+    ViewData["Title"] = "Rewards";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h2 class="mb-0">Rewards</h2>
+    <div class="d-flex align-items-center gap-2">
+        <span class="text-muted">@Model.BranchName balance:</span>
+        <span class="badge bg-success fs-6">@Model.Balance.ToString("N0") pts</span>
+        <a asp-action="Branch" class="btn btn-outline-primary btn-sm">My Orders</a>
+    </div>
+</div>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @error
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (!Model.Products.Any())
+{
+    <div class="alert alert-info">No rewards available yet.</div>
+}
+else
+{
+    @* مصنع مصنع *@
+    foreach (var factory in Model.Products.GroupBy(p => p.FactoryName))
+    {
+        <h4 class="mt-4 mb-2">@factory.Key</h4>
+
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+            @foreach (var p in factory)
+            {
+                <div class="col">
+                    <div class="card shadow-sm h-100">
+
+                        <partial name="~/Views/Products/_ProductCard.cshtml" model="p" />
+
+                        <div class="card-footer bg-white">
+                            @if (!p.InStock)
+                            {
+                                <button class="btn btn-sm btn-secondary w-100" disabled>Out of stock</button>
+                            }
+                            else
+                            {
+                                <form asp-action="Order" method="post" class="d-flex gap-1"
+                                      onsubmit="return confirm('Order this reward? The points will be reserved now.');">
+                                    <input type="hidden" name="productId" value="@p.Id" />
+                                    <input type="number" name="quantity" value="1" min="1"
+                                           max="@Math.Min(p.StockQuantity, 100)"
+                                           class="form-control form-control-sm" style="max-width: 80px;" required />
+                                    <button type="submit" class="btn btn-sm btn-success flex-grow-1">Order</button>
+                                </form>
+                            }
+                        </div>
+
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}

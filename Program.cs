@@ -66,6 +66,7 @@ builder.Services.AddScoped<IWalletService, WalletService>();
 builder.Services.AddScoped<IImageService, ImageService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.Configure<BinSettings>(builder.Configuration.GetSection("BinSettings"));
+builder.Services.AddScoped<IRewardOrderService, RewardOrderService>();
 
 var app = builder.Build();
 

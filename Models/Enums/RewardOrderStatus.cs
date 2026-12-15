@@ -8,5 +8,6 @@ public enum RewardOrderStatus
     [Display(Name = "Approved")] Approved,
     [Display(Name = "Out for Delivery")] OutForDelivery,
     [Display(Name = "Delivered")] Delivered,
-    [Display(Name = "Rejected")] Rejected
+    [Display(Name = "Rejected")] Rejected,
+    [Display(Name = "Cancelled")] Cancelled
 }

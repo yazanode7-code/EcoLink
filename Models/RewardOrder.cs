@@ -55,4 +55,10 @@ public class RewardOrder : BaseEntity
 
     [Display(Name = "Delivered Date")]
     public DateTime? DeliveredDate { get; set; }
+
+
+    [StringLength(500)]
+    [Display(Name = "Reject Reason")]
+    public string? RejectReason { get; set; }
+
 }
