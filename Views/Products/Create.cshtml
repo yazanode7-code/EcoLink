@@ -1,0 +1,33 @@
+@model EcoLink.ViewModels.Products.ProductFormModel
+@{
+    ViewData["Title"] = "Add Product";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">Add Product</h5>
+            </div>
+            <div class="card-body">
+
+                @* enctype لازم عشان رفع الصورة *@
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+
+                    <partial name="_ProductForm" model="Model" />
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">Save</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

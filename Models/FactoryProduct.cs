@@ -36,5 +36,12 @@ public class FactoryProduct : BaseEntity
     [Display(Name = "Active")]
     public bool IsActive { get; set; } = true;
 
+
+
+    [StringLength(300)]
+    [Display(Name = "Image")]
+    public string? ImageUrl { get; set; }
+
+
     public ICollection<RewardOrder> RewardOrders { get; set; } = new List<RewardOrder>();
 }

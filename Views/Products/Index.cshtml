@@ -1,0 +1,65 @@
+@model IEnumerable<EcoLink.ViewModels.Products.ProductListItemModel>
+@{
+    ViewData["Title"] = "Products";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Products</h2>
+    <a asp-action="Create" class="btn btn-success">+ Add Product</a>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @success
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @error
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No products yet. Click <strong>Add Product</strong> to add the first reward.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+        @foreach (var p in Model)
+        {
+            <div class="col">
+                <div class="card shadow-sm h-100 @(p.IsActive ? "" : "opacity-75")">
+
+                    <partial name="_ProductCard" model="p" />
+
+                    <div class="card-footer bg-white d-flex gap-1 flex-wrap">
+                        <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+
+                        <form asp-action="ToggleActive" asp-route-id="@p.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm @(p.IsActive ? "btn-outline-secondary" : "btn-outline-success")">
+                                @(p.IsActive ? "Hide" : "Show")
+                            </button>
+                        </form>
+
+                        @* إله طلبات ← الحذف مقفول، بيقدر يخفيه بس *@
+                        <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="d-inline ms-auto"
+                              onsubmit="return confirm('Delete &quot;@p.Name&quot;?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                    disabled="@p.HasOrders"
+                                    title="@(p.HasOrders ? "Has orders — hide it instead" : "Delete")">
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -63,7 +63,8 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IBinService, BinService>();
 builder.Services.AddScoped<IPickupService, PickupService>();
 builder.Services.AddScoped<IWalletService, WalletService>();
-
+builder.Services.AddScoped<IImageService, ImageService>();
+builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.Configure<BinSettings>(builder.Configuration.GetSection("BinSettings"));
 
 var app = builder.Build();
