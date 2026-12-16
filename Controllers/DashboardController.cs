@@ -51,7 +51,7 @@ public class DashboardController : Controller
         return View(model);
     }
 
-    // السائق شغله كله بصفحة My Task
+    
     [Authorize(Roles = AppRoles.Driver)]
     public IActionResult Driver()
     {

@@ -96,7 +96,8 @@ public class PickupsController : Controller
         var model = await _pickupService.GetDriverTaskAsync(CurrentUserId);
         if (model is null)
             ViewData["Delivery"] = await _rewardOrderService.GetDriverDeliveryAsync(CurrentUserId);
-        return View(model);   // null = ما عنده مهمة
+        ViewData["History"] = await _pickupService.GetDriverHistoryAsync(CurrentUserId);
+        return View(model);  
     }
 
     // POST: /Pickups/Collect/5

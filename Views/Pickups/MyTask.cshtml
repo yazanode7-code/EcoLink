@@ -1,7 +1,9 @@
-﻿@using EcoLink.ViewModels.Pickups
+@using EcoLink.ViewModels.Pickups
 @model DriverTaskModel?
 @{
     ViewData["Title"] = "My Task";
+
+    var history = ViewData["History"] as IReadOnlyList<DriverHistoryItemModel> ?? new List<DriverHistoryItemModel>();
 }
 
 @* صفحة موبايل للسائق: مهمة وحدة بس، أزرار كبيرة *@
@@ -33,11 +35,7 @@
                 <p class="text-muted mb-0">When the factory assigns you a pickup or a delivery, it will show here.</p>
             </div>
         }
-
-
     }
-
-
     else
     {
         <div class="card shadow-sm">
@@ -78,5 +76,36 @@
                 </button>
             </form>
         </div>
+    }
+
+    @* ── المهمات اللي خلّصها (آخر 20) ── *@
+    <h5 class="fw-bold mt-5 mb-2">Completed tasks</h5>
+
+    @if (!history.Any())
+    {
+        <p class="text-muted">Nothing yet.</p>
+    }
+    else
+    {
+        <ul class="list-group shadow-sm">
+            @foreach (var h in history)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge @(h.IsDelivery ? "bg-primary" : "bg-success") me-1">
+                            @(h.IsDelivery ? "Delivery" : "Pickup")
+                        </span>
+                        <span class="fw-semibold">@h.Title</span>
+                        <div class="small text-muted">
+                            @h.BranchName · @h.Date.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                        </div>
+                    </div>
+                    @if (h.Points is int pts)
+                    {
+                        <span class="text-success fw-semibold">+@pts</span>
+                    }
+                </li>
+            }
+        </ul>
     }
 </div>

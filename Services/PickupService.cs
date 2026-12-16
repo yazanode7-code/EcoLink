@@ -255,6 +255,53 @@ public class PickupService : IPickupService
         return ServiceResult.Success();
     }
 
+    // المهمات اللي خلّصها: جمع Completed + توصيل Delivered (الأحدث أول)
+    public async Task<IReadOnlyList<DriverHistoryItemModel>> GetDriverHistoryAsync(int driverUserId, int take = 20)
+    {
+        var pickups = await _uow.PickupRequests.FindAsync(p =>
+            p.DriverId == driverUserId && p.Status == PickupStatus.Completed);
+
+        var orders = await _uow.RewardOrders.FindAsync(o =>
+            o.DriverId == driverUserId && o.Status == RewardOrderStatus.Delivered);
+
+        var branchNames = (await _uow.Branches.GetAllAsync()).ToDictionary(b => b.Id, b => b.Name);
+        var materialNames = (await _uow.MaterialTypes.GetAllAsync()).ToDictionary(m => m.Id, m => m.Name);
+
+        var binIds = pickups.Select(p => p.BinId).Distinct().ToList();
+        var bins = (await _uow.Bins.FindAsync(b => binIds.Contains(b.Id))).ToDictionary(b => b.Id);
+
+        var productIds = orders.Select(o => o.ProductId).Distinct().ToList();
+        var productNames = (await _uow.FactoryProducts.FindAsync(p => productIds.Contains(p.Id)))
+            .ToDictionary(p => p.Id, p => p.Name);
+
+        var pickupItems = pickups.Select(p =>
+        {
+            var bin = bins.GetValueOrDefault(p.BinId);
+            return new DriverHistoryItemModel
+            {
+                Date = p.CompletedDate ?? p.CreatedAt,
+                IsDelivery = false,
+                Title = bin is null ? "—" : materialNames.GetValueOrDefault(bin.MaterialTypeId) ?? "—",
+                BranchName = bin is null ? "—" : branchNames.GetValueOrDefault(bin.BranchId) ?? "—",
+                Points = p.PointsEarned
+            };
+        });
+
+        var deliveryItems = orders.Select(o => new DriverHistoryItemModel
+        {
+            Date = o.DeliveredDate ?? o.CreatedAt,
+            IsDelivery = true,
+            Title = $"{productNames.GetValueOrDefault(o.ProductId) ?? "—"} × {o.Quantity}",
+            BranchName = branchNames.GetValueOrDefault(o.BranchId) ?? "—"
+        });
+
+        return pickupItems
+            .Concat(deliveryItems)
+            .OrderByDescending(i => i.Date)
+            .Take(take)
+            .ToList();
+    }
+
     // ───────────────────────── 6D: مسؤول الفرع + الأدمن ─────────────────────────
 
     // طلبات فرعه بس (الطلب ما فيه BranchId، فبنوصله عن طريق حاويات الفرع)

@@ -19,6 +19,7 @@ public interface IPickupService
     Task<DriverTaskModel?> GetDriverTaskAsync(int driverUserId);
     Task<ServiceResult> CollectAsync(int driverUserId, int pickupId);
     Task<ServiceResult> ReturnAsync(int driverUserId, int pickupId, string? reason);
+    Task<IReadOnlyList<DriverHistoryItemModel>> GetDriverHistoryAsync(int driverUserId, int take = 20);
 
     // ───── 6D: مسؤول الفرع + الأدمن ─────
     Task<IReadOnlyList<PickupListItemModel>> GetBranchPickupsAsync(int branchAdminUserId, PickupStatus? status);

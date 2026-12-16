@@ -67,6 +67,7 @@ builder.Services.AddScoped<IImageService, ImageService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.Configure<BinSettings>(builder.Configuration.GetSection("BinSettings"));
 builder.Services.AddScoped<IRewardOrderService, RewardOrderService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
 
 var app = builder.Build();
 
@@ -80,11 +81,11 @@ using (var scope = app.Services.CreateScope())
     await DbSeeder.SeedAsync(context, roleManager, userManager, app.Configuration, app.Environment.IsDevelopment());
 }
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler("/Error");
 }
+app.UseStatusCodePagesWithReExecute("/Error/{0}");
 app.UseStaticFiles();
 
 app.UseRouting();
